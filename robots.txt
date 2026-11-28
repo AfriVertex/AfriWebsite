@@ -1,0 +1,32 @@
+# AfriVertex Solutions - Technical SEO & AI Search Engine Directives
+User-agent: *
+Allow: /
+Disallow: /scratch/
+Disallow: /brain/
+
+# AI Search & Answer Engine Optimization (AEO / GEO Crawlers)
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Twitterbot
+Allow: /
+
+User-agent: LinkedInBot
+Allow: /
+
+Sitemap: https://afrivertex.com/sitemap.xml

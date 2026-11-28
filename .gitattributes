@@ -1,0 +1,27 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Explicitly declare text files
+*.html text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.ts   text eol=lf
+*.json text eol=lf
+*.md   text eol=lf
+*.sql  text eol=lf
+*.xml  text eol=lf
+*.txt  text eol=lf
+*.svg  text eol=lf
+*.mjs  text eol=lf
+*.webmanifest text eol=lf
+
+# Binary files — no line ending conversion
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.jfif binary
+*.webp binary
+*.ico  binary
+*.gif  binary
+*.woff binary
+*.woff2 binary

@@ -1,0 +1,264 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <!-- Brand Gradients -->
+    <linearGradient id="traceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#113812" stop-opacity="0.75" />
+      <stop offset="50%" stop-color="#15803d" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#6d4a06" stop-opacity="0.8" />
+    </linearGradient>
+
+    <linearGradient id="glowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0" />
+      <stop offset="50%" stop-color="#4ade80" stop-opacity="1" />
+      <stop offset="100%" stop-color="#c59b27" stop-opacity="0" />
+    </linearGradient>
+
+    <filter id="nodeGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+
+    <style>
+      .circuit-line {
+        stroke: var(--circuit-stroke, rgba(17, 56, 18, 0.45));
+        stroke-width: 3.5;
+        fill: none;
+      }
+      .circuit-accent {
+        stroke: var(--circuit-accent, #6d4a06);
+        stroke-width: 3.5;
+        fill: none;
+      }
+      .tech-icon-stroke {
+        stroke: var(--icon-stroke, #113812);
+        stroke-width: 4;
+        fill: none;
+      }
+      .node-dot {
+        fill: var(--node-fill, #113812);
+        stroke: var(--node-stroke, #6d4a06);
+        stroke-width: 2.5;
+      }
+      .node-pulse {
+        animation: pulseNode 3s ease-in-out infinite alternate;
+        transform-origin: center;
+      }
+      .data-pulse-fast {
+        stroke-dasharray: 20 180;
+        animation: dataFlow 4s linear infinite;
+        stroke: #22c55e;
+        stroke-width: 4.5;
+        filter: drop-shadow(0 0 6px #22c55e);
+      }
+      .data-pulse-gold {
+        stroke-dasharray: 25 220;
+        animation: dataFlow 5.5s linear infinite reverse;
+        stroke: #e5a93c;
+        stroke-width: 4.5;
+        filter: drop-shadow(0 0 6px #e5a93c);
+      }
+      .data-pulse-main {
+        stroke-dasharray: 30 260;
+        animation: dataFlow 6.5s linear infinite;
+        stroke: #16a34a;
+        stroke-width: 4.5;
+        filter: drop-shadow(0 0 5px #16a34a);
+      }
+
+      @keyframes dataFlow {
+        from { stroke-dashoffset: 400; }
+        to { stroke-dashoffset: 0; }
+      }
+      @keyframes pulseNode {
+        0%, 100% { r: 5; opacity: 0.8; }
+        50% { r: 7.5; opacity: 1; filter: drop-shadow(0 0 6px #22c55e); }
+      }
+    </style>
+  </defs>
+
+  <!-- ==================== 1. TOP-LEFT: GLOBE ==================== -->
+  <g class="tech-icon-group" id="iconGlobe">
+    <!-- Outer Globe Circle -->
+    <circle cx="190" cy="180" r="65" class="tech-icon-stroke" />
+    <!-- Latitude Lines -->
+    <path d="M 125,180 H 255" class="tech-icon-stroke" />
+    <path d="M 140,140 Q 190,165 240,140" class="tech-icon-stroke" />
+    <path d="M 140,220 Q 190,195 240,220" class="tech-icon-stroke" />
+    <!-- Longitude Ellipses -->
+    <ellipse cx="190" cy="180" rx="36" ry="65" class="tech-icon-stroke" />
+    <line x1="190" y1="115" x2="190" y2="245" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== 2. TOP-CENTER: CLOUD ==================== -->
+  <g class="tech-icon-group" id="iconCloud">
+    <path d="M 370,175 
+             A 22,22 0 0,1 390,140 
+             A 35,35 0 0,1 450,130 
+             A 28,28 0 0,1 490,160 
+             A 22,22 0 0,1 485,190 
+             L 375,190 
+             A 18,18 0 0,1 370,175 Z" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== 3. TOP-CENTER-RIGHT: PADLOCK ==================== -->
+  <g class="tech-icon-group" id="iconLock">
+    <!-- Shackle -->
+    <path d="M 675,145 V 125 A 25,25 0 0,1 725,125 V 145" class="tech-icon-stroke" />
+    <!-- Lock Body -->
+    <rect x="660" y="145" width="80" height="60" rx="10" class="tech-icon-stroke" />
+    <!-- Keyhole -->
+    <circle cx="700" cy="170" r="6" class="circuit-accent" />
+    <path d="M 700,176 V 190" class="circuit-accent" />
+  </g>
+
+  <!-- ==================== 4. TOP-RIGHT: WI-FI / BROADCAST ==================== -->
+  <g class="tech-icon-group" id="iconWifi">
+    <path d="M 870,135 A 80,80 0 0,1 1010,135" class="tech-icon-stroke" />
+    <path d="M 895,160 A 50,50 0 0,1 985,160" class="tech-icon-stroke" />
+    <path d="M 920,185 A 25,25 0 0,1 960,185" class="tech-icon-stroke" />
+    <circle cx="940" cy="205" r="6" class="node-dot node-pulse" />
+  </g>
+
+  <!-- ==================== 5. MIDDLE-LEFT: GEAR / COGWHEEL ==================== -->
+  <g class="tech-icon-group" id="iconGear">
+    <!-- Gear teeth & rim -->
+    <path d="M 280,310 L 286,325 A 50,50 0 0,1 305,335 L 322,330 L 330,345 L 318,358 A 50,50 0 0,1 322,378 L 338,385 L 332,402 L 315,402 A 50,50 0 0,1 300,418 L 302,435 L 285,438 L 275,424 A 50,50 0 0,1 255,422 L 244,435 L 228,426 L 235,410 A 50,50 0 0,1 226,394 L 208,390 L 210,372 L 227,368 A 50,50 0 0,1 236,350 L 228,335 L 244,325 L 258,336 A 50,50 0 0,1 278,328 Z" class="tech-icon-stroke" />
+    <circle cx="273" cy="374" r="22" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== 6. CENTER: COMPUTER MONITOR ==================== -->
+  <g class="tech-icon-group" id="iconMonitor">
+    <!-- Monitor Bezel -->
+    <rect x="530" y="320" width="160" height="110" rx="12" class="tech-icon-stroke" />
+    <!-- Screen Inner Display -->
+    <rect x="546" y="336" width="128" height="78" rx="6" class="circuit-accent" />
+    <!-- Stand Neck & Base -->
+    <path d="M 610,430 V 460 M 575,460 H 645" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== 7. RIGHT: SMARTPHONE ==================== -->
+  <g class="tech-icon-group" id="iconPhone">
+    <!-- Phone Body -->
+    <rect x="880" y="350" width="105" height="190" rx="18" class="tech-icon-stroke" />
+    <!-- Screen Inner Area -->
+    <rect x="895" y="375" width="75" height="130" rx="6" class="circuit-accent" />
+    <!-- Speaker & Camera Notch -->
+    <line x1="920" y1="363" x2="945" y2="363" class="circuit-accent" />
+    <circle cx="910" cy="363" r="2.5" class="node-dot" />
+    <!-- Home Button -->
+    <circle cx="932" cy="522" r="7" class="circuit-accent" />
+  </g>
+
+  <!-- ==================== 8. BOTTOM-LEFT: MICROCHIP / CPU ==================== -->
+  <g class="tech-icon-group" id="iconCpu">
+    <!-- Central Chip Body -->
+    <rect x="230" y="580" width="95" height="95" rx="12" class="tech-icon-stroke" />
+    <rect x="252" y="602" width="51" height="51" rx="6" class="circuit-accent" />
+    <circle cx="277" cy="627" r="8" class="node-dot" />
+    <!-- Left Pins -->
+    <path d="M 230,600 H 208 M 230,620 H 208 M 230,640 H 208 M 230,660 H 208" class="tech-icon-stroke" />
+    <!-- Right Pins -->
+    <path d="M 325,600 H 347 M 325,620 H 347 M 325,640 H 347 M 325,660 H 347" class="tech-icon-stroke" />
+    <!-- Top Pins -->
+    <path d="M 250,580 V 558 M 270,580 V 558 M 290,580 V 558 M 310,580 V 558" class="tech-icon-stroke" />
+    <!-- Bottom Pins -->
+    <path d="M 250,675 V 697 M 270,675 V 697 M 290,675 V 697 M 310,675 V 697" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== 9. BOTTOM-CENTER: ANALYTICS CHART ==================== -->
+  <g class="tech-icon-group" id="iconChart">
+    <!-- Frame -->
+    <rect x="490" y="585" width="165" height="110" rx="10" class="tech-icon-stroke" />
+    <!-- Line Chart Trendline with Nodes -->
+    <path d="M 515,665 L 545,640 L 580,655 L 615,615 L 635,625" class="circuit-accent" stroke-width="4" />
+    <circle cx="515" cy="665" r="5" class="node-dot" />
+    <circle cx="545" cy="640" r="5" class="node-dot" />
+    <circle cx="580" cy="655" r="5" class="node-dot" />
+    <circle cx="615" cy="615" r="5" class="node-dot node-pulse" />
+    <circle cx="635" cy="625" r="5" class="node-dot" />
+  </g>
+
+  <!-- ==================== 10. BOTTOM-RIGHT: FINGERPRINT ==================== -->
+  <g class="tech-icon-group" id="iconFingerprint">
+    <path d="M 915,690 A 25,35 0 0,1 965,690" class="tech-icon-stroke" />
+    <path d="M 900,705 A 40,50 0 0,1 980,705" class="tech-icon-stroke" />
+    <path d="M 885,720 A 55,65 0 0,1 995,720" class="tech-icon-stroke" />
+    <path d="M 930,670 A 10,18 0 0,1 950,670 V 710" class="tech-icon-stroke" />
+  </g>
+
+  <!-- ==================== CONNECTING CIRCUIT TRACES ==================== -->
+  <g id="circuitTraces">
+    <!-- Trace 1: Outer Left Border Loop -->
+    <path id="pathTrace1" d="M 75,140 H 125 M 75,140 V 420 L 105,450 H 135 L 155,470 V 680 H 180 L 208,660" class="circuit-line" />
+    <path d="M 75,140 H 125 M 75,140 V 420 L 105,450 H 135 L 155,470 V 680 H 180 L 208,660" class="data-pulse-fast" />
+    <circle cx="75" cy="140" r="5" class="node-dot" />
+    <circle cx="105" cy="450" r="5" class="node-dot" />
+    <circle cx="180" cy="680" r="5" class="node-dot" />
+
+    <!-- Trace 2: Globe to Cloud to Monitor -->
+    <path id="pathTrace2" d="M 255,180 H 320 L 345,155 H 370 M 490,175 H 530 L 565,210 V 275 L 590,300 H 610" class="circuit-line" />
+    <path d="M 255,180 H 320 L 345,155 H 370 M 490,175 H 530 L 565,210 V 275 L 590,300 H 610" class="data-pulse-gold" />
+    <circle cx="320" cy="180" r="5" class="node-dot" />
+    <circle cx="530" cy="175" r="5" class="node-dot node-pulse" />
+
+    <!-- Trace 3: Cloud to Lock to Wi-Fi -->
+    <path id="pathTrace3" d="M 470,130 H 515 L 550,95 H 635 L 660,120 M 740,175 H 790 L 825,210 H 860 L 895,175" class="circuit-line" />
+    <path d="M 470,130 H 515 L 550,95 H 635 L 660,120 M 740,175 H 790 L 825,210 H 860 L 895,175" class="data-pulse-main" />
+    <circle cx="550" cy="95" r="5" class="node-dot" />
+    <circle cx="790" cy="175" r="5" class="node-dot" />
+
+    <!-- Trace 4: Wi-Fi to Phone & Outer Right Frame -->
+    <path id="pathTrace4" d="M 1010,135 H 1045 L 1070,160 V 420 L 1045,445 H 1005 M 985,420 H 1030 L 1055,445 V 680 H 1020 L 995,705" class="circuit-line" />
+    <path d="M 1010,135 H 1045 L 1070,160 V 420 L 1045,445 H 1005 M 985,420 H 1030 L 1055,445 V 680 H 1020 L 995,705" class="data-pulse-fast" />
+    <circle cx="1045" cy="135" r="5" class="node-dot node-pulse" />
+    <circle cx="1070" cy="420" r="5" class="node-dot" />
+    <circle cx="1020" cy="680" r="5" class="node-dot" />
+
+    <!-- Trace 5: Globe down to Gear & CPU -->
+    <path id="pathTrace5" d="M 190,245 V 275 L 215,300 H 245 M 190,245 L 150,285 V 535 L 180,565 H 208 L 230,587" class="circuit-line" />
+    <path d="M 190,245 V 275 L 215,300 H 245 M 190,245 L 150,285 V 535 L 180,565 H 208 L 230,587" class="data-pulse-gold" />
+    <circle cx="215" cy="300" r="5" class="node-dot" />
+    <circle cx="150" cy="285" r="5" class="node-dot" />
+    <circle cx="180" cy="565" r="5" class="node-dot node-pulse" />
+
+    <!-- Trace 6: Gear to Monitor & Chart -->
+    <path id="pathTrace6" d="M 338,385 H 410 L 445,420 V 500 L 480,535 H 530 M 410,385 V 450 L 440,480 H 470 L 500,510 V 585" class="circuit-line" />
+    <path d="M 338,385 H 410 L 445,420 V 500 L 480,535 H 530 M 410,385 V 450 L 440,480 H 470 L 500,510 V 585" class="data-pulse-main" />
+    <circle cx="410" cy="385" r="5" class="node-dot" />
+    <circle cx="445" cy="500" r="5" class="node-dot" />
+    <circle cx="500" cy="510" r="5" class="node-dot" />
+
+    <!-- Trace 7: CPU to Chart & Bottom Bus -->
+    <path id="pathTrace7" d="M 347,620 H 415 L 445,650 H 490 M 270,697 V 735 H 480 L 510,705 M 310,697 V 718 L 330,738 H 420" class="circuit-line" />
+    <path d="M 347,620 H 415 L 445,650 H 490 M 270,697 V 735 H 480 L 510,705 M 310,697 V 718 L 330,738 H 420" class="data-pulse-fast" />
+    <circle cx="415" cy="620" r="5" class="node-dot node-pulse" />
+    <circle cx="480" cy="735" r="5" class="node-dot" />
+    <circle cx="330" cy="738" r="5" class="node-dot" />
+
+    <!-- Trace 8: Chart to Phone & Fingerprint -->
+    <path id="pathTrace8" d="M 655,620 H 710 L 745,585 H 810 L 845,550 V 490 L 880,455 M 655,665 H 730 L 775,710 H 840 L 865,685" class="circuit-line" />
+    <path d="M 655,620 H 710 L 745,585 H 810 L 845,550 V 490 L 880,455 M 655,665 H 730 L 775,710 H 840 L 865,685" class="data-pulse-gold" />
+    <circle cx="710" cy="620" r="5" class="node-dot" />
+    <circle cx="810" cy="585" r="5" class="node-dot" />
+    <circle cx="730" cy="665" r="5" class="node-dot node-pulse" />
+    <circle cx="840" cy="710" r="5" class="node-dot" />
+
+    <!-- Trace 9: Monitor to Phone (Central Bridge) -->
+    <path id="pathTrace9" d="M 690,370 H 760 L 795,405 H 840 L 865,380 H 880" class="circuit-line" />
+    <path d="M 690,370 H 760 L 795,405 H 840 L 865,380 H 880" class="data-pulse-main" />
+    <circle cx="760" cy="370" r="5" class="node-dot" />
+    <circle cx="840" cy="405" r="5" class="node-dot" />
+
+    <!-- Trace 10: Top & Bottom Outer Corner Framing -->
+    <path d="M 125,85 H 220 L 245,60 H 350 M 820,60 H 920 L 945,85 H 1030" class="circuit-line" />
+    <path d="M 150,750 H 240 L 265,770 H 420 M 740,770 H 880 L 905,750 H 1010" class="circuit-line" />
+    <circle cx="125" cy="85" r="5" class="node-dot" />
+    <circle cx="350" cy="60" r="5" class="node-dot" />
+    <circle cx="820" cy="60" r="5" class="node-dot" />
+    <circle cx="1030" cy="85" r="5" class="node-dot" />
+    <circle cx="150" cy="750" r="5" class="node-dot" />
+    <circle cx="420" cy="770" r="5" class="node-dot" />
+    <circle cx="740" cy="770" r="5" class="node-dot" />
+    <circle cx="1010" cy="750" r="5" class="node-dot" />
+  </g>
+</svg>
