@@ -29,8 +29,7 @@
     {
       "src": "images/AfriAttend logo.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "label": "AfriVertex Solutions Homepage"
+      "type": "image/png"
     }
   ],
   "shortcuts": [
