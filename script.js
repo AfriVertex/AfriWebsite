@@ -1813,3 +1813,66 @@ if ('serviceWorker' in navigator) {
       });
   });
 }
+
+
+/* =============================================================================
+   AfriVertex – Partners Marquee Continuous Motion Engine
+   Ensures hardware-accelerated infinite glide across all OS & browser environments
+   ============================================================================= */
+(function () {
+  'use strict';
+
+  function initPartnersMarquee() {
+    const track = document.getElementById('partnersMarqueeTrack');
+    if (!track) return;
+
+    let isPaused = false;
+    track.addEventListener('mouseenter', () => { isPaused = true; });
+    track.addEventListener('mouseleave', () => { isPaused = false; });
+    track.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
+    track.addEventListener('touchend', () => { isPaused = false; }, { passive: true });
+
+    // Detect if CSS keyframe animation is running
+    setTimeout(() => {
+      const initialTransform = window.getComputedStyle(track).transform;
+
+      setTimeout(() => {
+        const currentTransform = window.getComputedStyle(track).transform;
+
+        // If CSS animation is frozen, unsupported, or stopped by OS reduced-motion
+        if (currentTransform === initialTransform || currentTransform === 'none') {
+          console.info('[AfriVertex Marquee] Engaging high-velocity RAF ticker fallback');
+          track.style.animation = 'none';
+
+          let offset = 0;
+          const pxPerSecond = 75; // Smooth executive glide speed
+          let lastTime = performance.now();
+
+          function step(now) {
+            const delta = (now - lastTime) / 1000;
+            lastTime = now;
+
+            if (!isPaused && delta > 0 && delta < 0.2) {
+              offset += pxPerSecond * delta;
+              const setWidth = track.scrollWidth / 2;
+              if (offset >= setWidth) {
+                offset -= setWidth;
+              }
+              track.style.transform = `translate3d(-${offset.toFixed(2)}px, 0, 0)`;
+            }
+
+            requestAnimationFrame(step);
+          }
+
+          requestAnimationFrame(step);
+        }
+      }, 700);
+    }, 400);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPartnersMarquee);
+  } else {
+    initPartnersMarquee();
+  }
+})();
