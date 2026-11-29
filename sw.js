@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'afrivertex-v2.2';
+const CACHE_VERSION = 'afrivertex-v2.3';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -21,6 +21,9 @@ const PRECACHE_URLS = [
   '/images/Afrimap footer.jfif',
   '/images/circuit-pattern-ref.webp',
   '/images/tech-circuit-animated.svg',
+  '/Partners/1.png',
+  '/Partners/2.png',
+  '/Partners/3.png',
   '/robots.txt'
 ];
 

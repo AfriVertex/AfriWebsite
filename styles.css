@@ -4807,6 +4807,13 @@ img[loading="lazy"].loaded {
   will-change: transform;
 }
 
+/* Pause scroll when cursor hovers anywhere over the marquee */
+.partners-marquee-section:hover .partners-marquee-track,
+.partners-marquee-track:hover {
+  -webkit-animation-play-state: paused !important;
+  animation-play-state: paused !important;
+}
+
 /* ── Each set is an equal width flex row with generous spacing ── */
 .partners-set {
   display: flex;
@@ -4911,6 +4918,13 @@ img[loading="lazy"].loaded {
   .partners-marquee-section::before,
   .partners-marquee-section::after {
     width: 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partners-marquee-track {
+    -webkit-animation: none !important;
+    animation: none !important;
   }
 }
 

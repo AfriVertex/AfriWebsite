@@ -1833,14 +1833,20 @@ if ('serviceWorker' in navigator) {
     track.addEventListener('touchstart', () => { isPaused = true; }, { passive: true });
     track.addEventListener('touchend', () => { isPaused = false; }, { passive: true });
 
+    // Check if user prefers reduced motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
     // Detect if CSS keyframe animation is running
     setTimeout(() => {
+      if (isPaused || document.hidden) return;
       const initialTransform = window.getComputedStyle(track).transform;
 
       setTimeout(() => {
+        if (isPaused || document.hidden) return;
         const currentTransform = window.getComputedStyle(track).transform;
 
-        // If CSS animation is frozen, unsupported, or stopped by OS reduced-motion
+        // If CSS animation is genuinely frozen or unsupported
         if (currentTransform === initialTransform || currentTransform === 'none') {
           console.info('[AfriVertex Marquee] Engaging high-velocity RAF ticker fallback');
           track.style.animation = 'none';
