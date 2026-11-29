@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://afrivertex.com/</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -16,40 +16,61 @@
       <image:title>AfriVertex Pan-African Technology Network Map</image:title>
       <image:caption>Interactive African Continental Digital Technology Infrastructure Network Map</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>https://afrivertex.com/Partners/3.png</image:loc>
+      <image:title>GEOMINING &amp; ENVIRONMENTAL CONSULTANCY INC Partner Logo</image:title>
+      <image:caption>GEOMINING &amp; ENVIRONMENTAL CONSULTANCY INC — Official Technology &amp; Geospatial Partner of AfriVertex Solutions in Monrovia, Liberia</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://afrivertex.com/Partners/2.png</image:loc>
+      <image:title>Premier Global Trust Group of Companies Partner Logo</image:title>
+      <image:caption>Premier Global Trust Group of Companies — Official Technology &amp; FinTech Partner of AfriVertex Solutions in Monrovia, Liberia</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://afrivertex.com/Partners/1.png</image:loc>
+      <image:title>Lealie Group of Companies Partner Logo</image:title>
+      <image:caption>Lealie Group of Companies — Official Technology &amp; Multimodal Logistics Partner of AfriVertex Solutions in Monrovia, Liberia</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://afrivertex.com/#services</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://afrivertex.com/#partners</loc>
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://afrivertex.com/#industries</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://afrivertex.com/#about</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://afrivertex.com/#insights</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://afrivertex.com/#careers</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://afrivertex.com/#contact</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
