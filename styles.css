@@ -4621,7 +4621,6 @@ button {
 @media (forced-colors: active) {
   #afv-offline-banner.afv-banner-offline,
   #afv-offline-banner.afv-banner-online {
-    forced-color-adjust: none;
     outline: 2px solid ButtonText;
   }
 }
