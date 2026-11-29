@@ -1791,6 +1791,7 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js', { scope: '/' })
       .then((registration) => {
         console.info('[AfriVertex PWA] Service worker registered:', registration.scope);
+        registration.update();
 
         /* Notify SW to skip waiting if an update is waiting */
         if (registration.waiting) {

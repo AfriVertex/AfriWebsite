@@ -4841,12 +4841,12 @@ img[loading="lazy"].loaded {
 
 /* ── Logo image inside item: clean grayscale slate tone by default ── */
 .partner-logo-img {
-  display: block;
-  height: 38px;
-  max-height: 40px;
-  max-width: 175px;
-  width: auto;
-  object-fit: contain;
+  display: block !important;
+  height: 38px !important;
+  max-height: 40px !important;
+  max-width: 175px !important;
+  width: auto !important;
+  object-fit: contain !important;
   -webkit-filter: grayscale(100%);
   filter: grayscale(100%);
   opacity: 0.52;

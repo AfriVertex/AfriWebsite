@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'afrivertex-v1';
+const CACHE_VERSION = 'afrivertex-v2.2';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -85,7 +85,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* ── All other static assets → Cache-First ──────────────────────── */
+  /* ── Core Code Assets (HTML, CSS, JS) → Network-First so edits reflect instantly ── */
+  if (
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('.css') ||
+    url.pathname.endsWith('.js') ||
+    url.pathname === '/' ||
+    request.destination === 'style' ||
+    request.destination === 'script' ||
+    request.destination === 'document'
+  ) {
+    event.respondWith(networkFirst(request));
+    return;
+  }
+
+  /* ── All other static assets (images, fonts, icons) → Cache-First ── */
   event.respondWith(cacheFirst(request));
 });
 
