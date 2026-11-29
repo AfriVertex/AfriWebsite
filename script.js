@@ -1613,6 +1613,30 @@
 })();
 
 /* =============================================================================
+   Lazy Image – shimmer removal on decode complete
+   ============================================================================= */
+(function () {
+  'use strict';
+
+  function initLazyImages() {
+    document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+      if (img.complete) {
+        img.classList.add('loaded');
+      } else {
+        img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+        img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLazyImages);
+  } else {
+    initLazyImages();
+  }
+})();
+
+/* =============================================================================
    OfflineQueue – Persist form submissions to localStorage when offline,
    auto-flush to Supabase on reconnection.
    ============================================================================= */

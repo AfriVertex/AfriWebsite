@@ -4686,3 +4686,64 @@ button {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   AfriVertex – Performance: Lazy Loading & Render Optimizations
+   ========================================================================== */
+
+/* Ensure images never overflow their containers and get hardware acceleration */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* content-visibility: apply to heavy below-the-fold sections
+   Skips rendering/layout of off-screen sections until they scroll into view  */
+.solutions-section,
+.industries-section,
+.insights-section,
+.about-section,
+.careers-section,
+.partners-section,
+.stats-section,
+.footer-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 600px; /* estimated height hint */
+}
+
+/* Skeleton shimmer for lazy-loaded images while loading */
+img[loading="lazy"] {
+  background: linear-gradient(
+    90deg,
+    rgba(17, 56, 18, 0.08) 25%,
+    rgba(17, 56, 18, 0.15) 50%,
+    rgba(17, 56, 18, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  -webkit-animation: afv-shimmer 1.5s infinite;
+  animation: afv-shimmer 1.5s infinite;
+}
+
+img[loading="lazy"].loaded {
+  background: none;
+  -webkit-animation: none;
+  animation: none;
+}
+
+@keyframes afv-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@-webkit-keyframes afv-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Reduce motion override */
+@media (prefers-reduced-motion: reduce) {
+  img[loading="lazy"] {
+    -webkit-animation: none;
+    animation: none;
+  }
+}

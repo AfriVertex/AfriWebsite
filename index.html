@@ -203,10 +203,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="AfriVertex">
 
-  <!-- Fonts -->
+  <!-- Fonts – non-blocking load (swap via media trick) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
   
   <!-- Styles -->
   <link rel="stylesheet" href="styles.css">
@@ -223,7 +225,7 @@
       <!-- Logo -->
       <a href="#" class="brand-logo" aria-label="AfriVertex Home">
         <div class="logo-mark">
-          <img src="images/AfriAttend logo.png" alt="AfriVertex Logo" class="brand-logo-img">
+          <img src="images/AfriAttend logo.png" alt="AfriVertex Logo" class="brand-logo-img" fetchpriority="high" decoding="async" width="40" height="40">
         </div>
         <div class="logo-text">
           <span class="logo-title"><span class="logo-afri">Afri</span><span class="logo-vertex">vertex</span></span>
@@ -288,7 +290,7 @@
     <div class="drawer-header">
       <div class="brand-logo">
         <div class="logo-mark">
-          <img src="images/AfriAttend logo.png" alt="AfriVertex Logo" class="brand-logo-img">
+          <img src="images/AfriAttend logo.png" alt="AfriVertex Logo" class="brand-logo-img" fetchpriority="high" decoding="async" width="40" height="40">
         </div>
         <div class="logo-text">
           <span class="logo-title"><span class="logo-afri">Afri</span><span class="logo-vertex">vertex</span></span>
@@ -672,7 +674,7 @@
          ====================================================================== -->
     <section class="section-capabilities section-padding" id="services" aria-label="Core Capabilities">
       <div class="tech-pattern-layer tech-pattern-circuit-board" aria-hidden="true">
-        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true">
+        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="section-container">
         <div class="section-header-block">
@@ -968,7 +970,7 @@
          ====================================================================== -->
     <section class="section-about section-padding" id="about" aria-label="About AfriVertex">
       <div class="tech-pattern-layer tech-pattern-circuit-board tech-pattern-about" aria-hidden="true">
-        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true">
+        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="section-container">
         <div class="about-grid">
@@ -1213,7 +1215,7 @@
          ====================================================================== -->
     <section class="section-contact section-padding" id="contact" aria-label="Contact AfriVertex">
       <div class="tech-pattern-layer tech-pattern-circuit-board tech-pattern-contact" aria-hidden="true">
-        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true">
+        <img src="images/tech-circuit-animated.svg" class="circuit-bg-img" alt="" aria-hidden="true" loading="lazy" decoding="async">
       </div>
       <div class="section-container">
         <div class="section-header-block">
@@ -1314,7 +1316,7 @@
         <div class="footer-brand-wrap">
           <div class="brand-logo">
             <div class="logo-mark">
-              <img src="images/AfriAttend logo.png" alt="Afrivertex Logo" class="brand-logo-img">
+              <img src="images/AfriAttend logo.png" alt="Afrivertex Logo" class="brand-logo-img" loading="lazy" decoding="async" width="40" height="40">
             </div>
             <div class="logo-text">
               <span class="logo-title"><span class="logo-afri">Afri</span><span class="logo-vertex">vertex</span></span>
@@ -1363,7 +1365,7 @@
 
         <div class="footer-map-viewport at-tilt-card" id="footerMapViewport">
           <div class="footer-map-canvas-wrap">
-            <img src="images/Afrimap footer.jfif" alt="AfriVertex African Continental Digital Technology Infrastructure Network Map" class="footer-map-img" loading="lazy">
+            <img src="images/Afrimap footer.jfif" alt="AfriVertex African Continental Digital Technology Infrastructure Network Map" class="footer-map-img" loading="lazy" decoding="async">
             
             <!-- Dynamic Radar Scanning Beam -->
             <div class="map-radar-beam" aria-hidden="true"></div>
@@ -1652,8 +1654,8 @@
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="script.js"></script>
+  <!-- Scripts – deferred so HTML parses first -->
+  <script src="script.js" defer></script>
 </body>
 
 </html>
