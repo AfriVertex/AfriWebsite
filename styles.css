@@ -4747,3 +4747,202 @@ img[loading="lazy"].loaded {
     animation: none;
   }
 }
+
+/* ==========================================================================
+   AfriVertex – Partners Marquee
+   Infinite scrolling logo strip below the Africa map
+   ========================================================================== */
+
+.partners-marquee-section {
+  width: 100%;
+  padding: 32px 0 40px;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(5, 15, 6, 0.6) 30%,
+    rgba(5, 15, 6, 0.6) 70%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  overflow: hidden;
+  position: relative;
+}
+
+/* Top/bottom edge fade masks */
+.partners-marquee-section::before,
+.partners-marquee-section::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.partners-marquee-section::before {
+  left: 0;
+  background: linear-gradient(90deg, #030804 0%, transparent 100%);
+}
+
+.partners-marquee-section::after {
+  right: 0;
+  background: linear-gradient(270deg, #030804 0%, transparent 100%);
+}
+
+/* "Trusted By" label */
+.partners-marquee-label {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  justify-content: center;
+  margin-bottom: 24px;
+  padding: 0 24px;
+}
+
+.partners-label-text {
+  font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+}
+
+.partners-label-line {
+  flex: 1;
+  max-width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+/* ── Scrolling track wrapper ── */
+.partners-marquee-track-wrap {
+  overflow: hidden;
+  width: 100%;
+}
+
+.partners-marquee-track {
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  width: max-content;
+  -webkit-animation: marquee-scroll 28s linear infinite;
+  animation: marquee-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+/* Pause on hover / focus for accessibility */
+.partners-marquee-track-wrap:hover .partners-marquee-track,
+.partners-marquee-track-wrap:focus-within .partners-marquee-track {
+  -webkit-animation-play-state: paused;
+  animation-play-state: paused;
+}
+
+/* ── Individual logo card ── */
+.partner-logo-item {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 28px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.3s ease;
+}
+
+.partner-logo-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(17, 56, 18, 0.5);
+  -webkit-transform: translateY(-2px);
+  transform: translateY(-2px);
+}
+
+/* ── Logo image ── */
+.partner-logo-img {
+  height: 48px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+  -webkit-filter: grayscale(60%) brightness(1.1);
+  filter: grayscale(60%) brightness(1.1);
+  opacity: 0.7;
+  -webkit-transition: filter 0.3s ease, opacity 0.3s ease;
+  transition: filter 0.3s ease, opacity 0.3s ease;
+  display: block;
+}
+
+.partner-logo-item:hover .partner-logo-img {
+  -webkit-filter: grayscale(0%) brightness(1.15);
+  filter: grayscale(0%) brightness(1.15);
+  opacity: 1;
+}
+
+/* ── Keyframe animation ── */
+@keyframes marquee-scroll {
+  0%   { -webkit-transform: translateX(0); transform: translateX(0); }
+  100% { -webkit-transform: translateX(-33.333%); transform: translateX(-33.333%); }
+}
+
+@-webkit-keyframes marquee-scroll {
+  0%   { -webkit-transform: translateX(0); }
+  100% { -webkit-transform: translateX(-33.333%); }
+}
+
+/* ── Reduced motion: stop animation ── */
+@media (prefers-reduced-motion: reduce) {
+  .partners-marquee-track {
+    -webkit-animation: none;
+    animation: none;
+  }
+
+  /* Show as a static centered row instead */
+  .partners-marquee-track-wrap {
+    overflow: visible;
+    display: flex;
+    justify-content: center;
+  }
+
+  .partners-marquee-track {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    width: auto;
+  }
+
+  /* Show only 1 set of logos (hide duplicates) */
+  .partners-marquee-track .partner-logo-item:nth-child(n+4) {
+    display: none;
+  }
+}
+
+/* ── Mobile adjustments ── */
+@media (max-width: 768px) {
+  .partners-marquee-section {
+    padding: 24px 0 32px;
+  }
+
+  .partner-logo-item {
+    padding: 10px 20px;
+  }
+
+  .partner-logo-img {
+    height: 36px;
+    max-width: 110px;
+  }
+
+  .partners-marquee-track {
+    gap: 32px;
+    -webkit-animation-duration: 20s;
+    animation-duration: 20s;
+  }
+
+  .partners-marquee-section::before,
+  .partners-marquee-section::after {
+    width: 60px;
+  }
+}
