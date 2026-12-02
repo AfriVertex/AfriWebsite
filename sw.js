@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'afrivertex-v2.4';
+const CACHE_VERSION = 'afrivertex-v2.5';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/styles.css',
+  '/ai-client.js',
   '/script.js',
   '/manifest.webmanifest',
   '/images/AfriAttend logo.png',
@@ -68,9 +69,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  /* Skip non-GET and chrome-extension requests */
+  /* Skip non-GET, chrome-extension, and live AI backend API routes */
   if (request.method !== 'GET') return;
   if (url.protocol === 'chrome-extension:') return;
+  if (url.pathname.startsWith('/api/')) return;
 
   /* ── Supabase / API → Network-First ─────────────────────────────── */
   const isAPI = API_PATTERNS.some((pattern) => pattern.test(request.url));

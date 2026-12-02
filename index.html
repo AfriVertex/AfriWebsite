@@ -312,7 +312,7 @@
   </noscript>
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css?v=2.4">
+  <link rel="stylesheet" href="styles.css?v=2.5">
 </head>
 
 <body>
@@ -339,6 +339,7 @@
       <nav class="main-nav" aria-label="Primary Navigation">
         <ul class="nav-list">
           <li class="nav-item"><a href="#solutions" class="nav-link">Solutions</a></li>
+          <li class="nav-item"><a href="#ai-studio" class="nav-link nav-link-ai">AfriVertex AI</a></li>
           <li class="nav-item"><a href="#industries" class="nav-link">Industries</a></li>
           <li class="nav-item"><a href="#insights" class="nav-link">Insights</a></li>
           <li class="nav-item"><a href="#about" class="nav-link">About</a></li>
@@ -407,6 +408,7 @@
       <nav class="mobile-nav" aria-label="Mobile Navigation">
         <a href="#services" class="mobile-link">Capabilities &amp; Services</a>
         <a href="#solutions" class="mobile-link">Enterprise Solutions</a>
+        <a href="#ai-studio" class="mobile-link">AfriVertex AI Studio</a>
         <a href="#industries" class="mobile-link">Industries</a>
         <a href="#insights" class="mobile-link">Insights &amp; Research</a>
         <a href="#about" class="mobile-link">About</a>
@@ -1120,6 +1122,210 @@
               </svg>
             </a>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         2.5 AFRIVERTEX MULTI-AI INTELLIGENCE STUDIO (#ai-studio)
+         Blends ChatGPT, Claude, DeepSeek, Gemini, Perplexity & Open-Source AI
+         ====================================================================== -->
+    <section class="section-ai-studio section-padding" id="ai-studio" aria-label="AfriVertex Multi-AI Intelligence Studio">
+      <div class="section-container">
+        <div class="section-header-block ai-studio-header-block">
+          <span class="section-tag ai-studio-tag">MULTI-ENGINE INTELLIGENCE &amp; AI COUNCIL</span>
+          <h2 class="section-heading ai-studio-heading">AfriVertex AI Command Studio</h2>
+          <p class="section-subtext ai-studio-subtext">
+            One unified assistant orchestrating ChatGPT, Claude, DeepSeek, Google Gemini, Perplexity, and Open-Source AI — engineered for clear, natural human communication, verified web citations, document synthesis, and multi-model consensus.
+          </p>
+        </div>
+
+        <div class="ai-workbench" id="aiWorkbench">
+          <!-- Studio Top Bar -->
+          <div class="ai-topbar">
+            <div class="ai-topbar-left">
+              <button type="button" class="ai-sidebar-toggle" id="aiSidebarToggle" aria-label="Toggle AI History Sidebar" aria-expanded="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18" aria-hidden="true">
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <line x1="3" y1="6" x2="21" y2="6"></line>
+                  <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+              </button>
+              <button type="button" class="ai-status-pill" id="aiServerStatusPill" title="Click to configure Node.js AI server or check engine keys">
+                <span class="ai-status-dot" aria-hidden="true"></span>
+                <span id="aiServerStatusText">Checking AI Server...</span>
+              </button>
+            </div>
+
+            <div class="ai-engine-pills" id="aiEnginePills" role="tablist" aria-label="Select AI Engine or Mode">
+              <button type="button" class="ai-engine-pill active" data-provider="auto" role="tab" aria-selected="true">Auto-Route</button>
+              <button type="button" class="ai-engine-pill ai-council-pill" data-provider="council" role="tab" aria-selected="false">AI Council</button>
+              <button type="button" class="ai-engine-pill" data-provider="openai" role="tab" aria-selected="false">ChatGPT</button>
+              <button type="button" class="ai-engine-pill" data-provider="anthropic" role="tab" aria-selected="false">Claude</button>
+              <button type="button" class="ai-engine-pill" data-provider="deepseek" role="tab" aria-selected="false">DeepSeek</button>
+              <button type="button" class="ai-engine-pill" data-provider="gemini" role="tab" aria-selected="false">Gemini</button>
+              <button type="button" class="ai-engine-pill" data-provider="perplexity" role="tab" aria-selected="false">Perplexity</button>
+              <button type="button" class="ai-engine-pill" data-provider="opensource" role="tab" aria-selected="false">Open-Source</button>
+            </div>
+
+            <div class="ai-topbar-right">
+              <select id="aiAssistantSelect" class="ai-assistant-select" aria-label="Select Business AI Persona">
+                <option value="afrivertex-concierge">AfriVertex Enterprise Advisor</option>
+                <option value="afrivertex-architect">Principal Software &amp; Web Architect</option>
+                <option value="afrivertex-business-analyst">Business &amp; Financial Analyst</option>
+                <option value="afrivertex-research-desk">Research &amp; Fact Desk</option>
+              </select>
+              <button type="button" class="ai-manage-btn" id="aiOpenPlatformModalBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+                <span>Knowledge &amp; Account</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Body: Capability Sidebar + Conversation Stage -->
+          <div class="ai-workbench-body">
+            <aside class="ai-sidebar" id="aiSidebar" aria-label="AI Capabilities and Conversation History">
+              <button type="button" class="ai-new-chat-btn" id="aiNewChatBtn">
+                <span>+ New Conversation</span>
+              </button>
+
+              <div class="ai-sidebar-section">
+                <span class="ai-sidebar-label">Capabilities</span>
+                <div class="ai-capability-list" id="aiCapabilityList">
+                  <button type="button" class="ai-cap-btn active" data-capability="auto">All-Round Intelligence</button>
+                  <button type="button" class="ai-cap-btn" data-capability="coding">Web Dev &amp; Programming</button>
+                  <button type="button" class="ai-cap-btn" data-capability="business">Business &amp; Finance BI</button>
+                  <button type="button" class="ai-cap-btn" data-capability="research">Sourced Web Research</button>
+                  <button type="button" class="ai-cap-btn" data-capability="documents">Document Synthesis</button>
+                  <button type="button" class="ai-cap-btn" data-capability="data">Data &amp; Reporting</button>
+                  <button type="button" class="ai-cap-btn" data-capability="image">Image Understanding &amp; Gen</button>
+                  <button type="button" class="ai-cap-btn" data-capability="troubleshooting">Tech Troubleshooting</button>
+                </div>
+              </div>
+
+              <div class="ai-sidebar-section ai-history-section">
+                <div class="ai-history-header">
+                  <span class="ai-sidebar-label">Recent Sessions</span>
+                  <button type="button" class="ai-export-chat-btn" id="aiExportChatBtn" title="Download current chat transcript">Export</button>
+                </div>
+                <div class="ai-history-list" id="aiHistoryList">
+                  <p class="ai-history-empty">Conversations appear here as you chat.</p>
+                </div>
+              </div>
+            </aside>
+
+            <div class="ai-chat-stage">
+              <div class="ai-route-banner" id="aiRouteBanner">
+                <strong>Auto-Route Active:</strong> Automatically selects ChatGPT, Claude, DeepSeek, Gemini, Perplexity, or Open-Source based on your question, then writes in natural human tone.
+              </div>
+
+              <div class="ai-messages-stream" id="aiChatMessages" aria-live="polite">
+                <div class="ai-welcome-state" id="aiWelcomeState">
+                  <div class="ai-welcome-badge">AFRI-AI MULTI-ENGINE ORCHESTRATION</div>
+                  <h3>Ask Anything. Verified Across Top AI Engines.</h3>
+                  <p>
+                    Get straight, human-sounding answers without robotic templates — whether you are building software, reviewing business financials, researching markets, summarizing company manuals, or analyzing images.
+                  </p>
+                  <div class="ai-starter-grid">
+                    <button type="button" class="ai-starter-card" data-provider="auto" data-prompt="Summarize AfriVertex Solutions' core engineering services, Monrovia headquarters, SLA benchmarks, and enterprise partners in Liberia.">
+                      <strong>Explore AfriVertex Knowledge</strong>
+                      <span>Verified services, SLA &amp; Liberia partners</span>
+                    </button>
+                    <button type="button" class="ai-starter-card" data-provider="council" data-prompt="We are planning a national enterprise portal in West Africa. Compare multi-region AWS/Azure vs hybrid cPanel + cloud microservices, highlighting cost, resilience, and offline performance.">
+                      <strong>Launch Multi-AI Council</strong>
+                      <span>Compare ChatGPT, Claude &amp; DeepSeek + Synthesis</span>
+                    </button>
+                    <button type="button" class="ai-starter-card" data-provider="deepseek" data-prompt="Write a production-ready Node.js Express middleware for JWT authentication with rate limiting and clear inline architectural notes.">
+                      <strong>Build Web &amp; API Code</strong>
+                      <span>DeepSeek technical architecture &amp; code</span>
+                    </button>
+                    <button type="button" class="ai-starter-card" data-provider="anthropic" data-prompt="Write a clear, natural executive memo introducing an organization's shift to zero-trust cybersecurity without sounding like automated boilerplate.">
+                      <strong>Human-Centered Executive Writing</strong>
+                      <span>Claude clear prose &amp; document drafting</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ai-attachment-preview" id="aiAttachmentPreview"></div>
+
+              <form class="ai-composer" id="aiComposerForm">
+                <div class="ai-composer-tools">
+                  <input type="file" id="aiDocUploadInput" class="ai-hidden-input" accept=".txt,.md,.csv,.json,.html,.xml,.log,.js,.ts,.py,.sql">
+                  <input type="file" id="aiImageUploadInput" class="ai-hidden-input" accept="image/png,image/jpeg,image/webp,image/gif">
+
+                  <button type="button" class="ai-tool-btn" id="aiAttachDocBtn" title="Attach a document (.txt, .md, .csv, .json, code)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>Attach Doc</span>
+                  </button>
+
+                  <button type="button" class="ai-tool-btn" id="aiAttachImageBtn" title="Upload an image for vision understanding">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                      <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                    <span>Image Vision</span>
+                  </button>
+
+                  <button type="button" class="ai-tool-btn" id="aiGenImageModeBtn" title="Toggle Image Generation mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>Generate Image</span>
+                  </button>
+
+                  <button type="button" class="ai-tool-btn" id="aiVoiceInputBtn" title="Speak your question using Voice Input">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15" aria-hidden="true">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                    <span id="aiVoiceLabel">Voice</span>
+                  </button>
+
+                  <select id="aiToneSelect" class="ai-mini-select" aria-label="Communication Tone">
+                    <option value="conversational">Tone: Natural &amp; Human</option>
+                    <option value="executive">Tone: Executive Brief</option>
+                    <option value="technical">Tone: Technical Architect</option>
+                    <option value="simple">Tone: Plain-English</option>
+                  </select>
+
+                  <select id="aiLanguageSelect" class="ai-mini-select" aria-label="Response Language">
+                    <option value="English">Lang: English</option>
+                    <option value="French">Lang: Français</option>
+                    <option value="Swahili">Lang: Kiswahili</option>
+                    <option value="Arabic">Lang: العربية</option>
+                    <option value="Portuguese">Lang: Português</option>
+                    <option value="Spanish">Lang: Español</option>
+                  </select>
+
+                  <label class="ai-privacy-toggle" title="Prioritize Open-Source / self-hosted privacy models">
+                    <input type="checkbox" id="aiPrivacyCheckbox">
+                    <span>Privacy Route</span>
+                  </label>
+                </div>
+
+                <div class="ai-composer-input-row">
+                  <textarea id="aiPromptInput" rows="2" placeholder="Ask anything — code, business strategy, live research, document review, or launch Multi-AI Council..." aria-label="Message AfriVertex AI"></textarea>
+                  <button type="submit" class="btn btn-primary ai-send-btn" id="aiSendBtn">
+                    <span>Ask AI</span>
+                    <svg class="btn-arrow" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1980,6 +2186,7 @@
       <div class="search-suggestions">
         <span class="suggestions-label">Popular Searches:</span>
         <div class="tags-group">
+          <button type="button" class="tag-pill" data-query="AfriVertex AI">AfriVertex AI</button>
           <button type="button" class="tag-pill" data-query="Website Development">Website Development</button>
           <button type="button" class="tag-pill" data-query="App Development">Mobile Apps (Flutter &amp;
             Native)</button>
@@ -2051,8 +2258,220 @@
     </div>
   </div>
 
+  <!-- AfriVertex AI Platform Management Modal (Knowledge Center, Business AI, Settings, Account & Admin) -->
+  <div class="modal-overlay" id="aiPlatformModal" aria-hidden="true">
+    <div class="modal-card ai-platform-modal-card">
+      <div class="ai-modal-header">
+        <div class="ai-modal-title-group">
+          <span class="contact-tag">AFRIVERTEX AI GOVERNANCE &amp; KNOWLEDGE</span>
+          <h3>Enterprise Knowledge, Business AI &amp; Account Console</h3>
+        </div>
+        <button type="button" class="modal-close" id="aiClosePlatformModal" aria-label="Close AI Console">&times;</button>
+      </div>
+
+      <div class="ai-modal-tabs" role="tablist" aria-label="AI Console Sections">
+        <button type="button" class="ai-modal-tab active" data-tab="tabKnowledge" role="tab" aria-selected="true">Knowledge Center</button>
+        <button type="button" class="ai-modal-tab" data-tab="tabBusinessAI" role="tab" aria-selected="false">Business AI</button>
+        <button type="button" class="ai-modal-tab" data-tab="tabSettings" role="tab" aria-selected="false">Humanization &amp; Backend</button>
+        <button type="button" class="ai-modal-tab" data-tab="tabAccount" role="tab" aria-selected="false">Account &amp; Admin</button>
+      </div>
+
+      <div class="ai-modal-body">
+        <!-- Tab 1: Knowledge Center -->
+        <div class="ai-tab-panel active" id="tabKnowledge">
+          <p class="ai-tab-intro">Upload company policies, SOPs, product manuals, or reference notes so AfriVertex AI answers from your verified records.</p>
+          <form id="aiKnowledgeUploadForm" class="ai-panel-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="aiKnowTitle">Document Title *</label>
+                <input type="text" id="aiKnowTitle" placeholder="e.g. Q4 Procurement Policy &amp; SLA" required>
+              </div>
+              <div class="form-group">
+                <label for="aiKnowCollection">Collection Name</label>
+                <input type="text" id="aiKnowCollection" placeholder="Company Policies &amp; Manuals" value="Company Policies &amp; Manuals">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="aiKnowContent">Document Content * (or load a text file below)</label>
+              <textarea id="aiKnowContent" rows="4" placeholder="Paste internal policy guidelines, technical manuals, product specs, or JSON/CSV summaries..." required></textarea>
+            </div>
+            <div class="ai-form-actions-row">
+              <input type="file" id="aiKnowFileInput" class="ai-hidden-input" accept=".txt,.md,.csv,.json,.html">
+              <button type="button" class="btn btn-secondary" id="aiKnowLoadFileBtn">Load Text File Into Editor</button>
+              <button type="submit" class="btn btn-primary">Index into Knowledge Center</button>
+            </div>
+          </form>
+          <div class="ai-saved-docs-list" id="aiKnowledgeDocsList"></div>
+        </div>
+
+        <!-- Tab 2: Business AI Builder -->
+        <div class="ai-tab-panel" id="tabBusinessAI">
+          <p class="ai-tab-intro">Create private custom Business AI assistants bound to specific Knowledge Center collections and default engines.</p>
+          <form id="aiCreateAssistantForm" class="ai-panel-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="aiBizName">Assistant Name *</label>
+                <input type="text" id="aiBizName" placeholder="e.g. GEOMINING Operations Analyst" required>
+              </div>
+              <div class="form-group">
+                <label for="aiBizCollection">Knowledge Collection Filter</label>
+                <input type="text" id="aiBizCollection" placeholder="all" value="all">
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="aiBizProvider">Preferred Engine</label>
+                <select id="aiBizProvider">
+                  <option value="auto">Automatic Smart Router</option>
+                  <option value="openai">ChatGPT (OpenAI)</option>
+                  <option value="anthropic">Claude (Anthropic)</option>
+                  <option value="deepseek">DeepSeek</option>
+                  <option value="gemini">Google Gemini</option>
+                  <option value="perplexity">Perplexity</option>
+                  <option value="opensource">Open-Source</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="aiBizTone">Default Communication Tone</label>
+                <select id="aiBizTone">
+                  <option value="conversational">Natural &amp; Conversational</option>
+                  <option value="executive">Executive Brief</option>
+                  <option value="technical">Technical Architect</option>
+                  <option value="simple">Plain-English Simplifier</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="aiBizInstructions">Role &amp; Decision Boundaries *</label>
+              <textarea id="aiBizInstructions" rows="3" placeholder="Define how this Business AI should respond, verify policies, and serve your team..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Business AI Assistant</button>
+          </form>
+        </div>
+
+        <!-- Tab 3: Preferences, Humanization & Backend Connection -->
+        <div class="ai-tab-panel" id="tabSettings">
+          <p class="ai-tab-intro">
+            Configure natural editorial communication and your private Node.js/Express AI backend URL (API keys remain safely on your Express server, never in frontend JS).
+          </p>
+          <form id="aiSettingsForm" class="ai-panel-form">
+            <div class="form-group">
+              <label for="aiBackendUrlInput">Private Node.js AI Server API Base URL</label>
+              <input type="url" id="aiBackendUrlInput" placeholder="https://ai.afrivertexsolutions.tech/api or http://localhost:3050/api">
+            </div>
+            <div class="form-group">
+              <label for="aiUserRoleInput">Your Role / Context Preference</label>
+              <input type="text" id="aiUserRoleInput" placeholder="e.g. CEO overseeing Liberia logistics &amp; FinTech projects">
+            </div>
+            <div class="ai-checkbox-row">
+              <label class="ai-checkbox-label">
+                <input type="checkbox" id="aiHumanizePolishCheckbox" checked>
+                <span>Enable Human-Centered Editorial Polish (removes robotic greetings/clichés while preserving technical &amp; factual accuracy)</span>
+              </label>
+            </div>
+            <div class="ai-transparency-note">
+              <strong>Transparency Note:</strong> AfriVertex AI focuses on genuinely clear, varied, human-centered writing rather than claiming guaranteed AI-detector bypassing. Live provider engines activate as soon as keys are set in <code>ai-server/.env</code>.
+            </div>
+            <button type="submit" class="btn btn-primary">Save Preferences &amp; Test Connection</button>
+          </form>
+          <div class="ai-providers-matrix" id="aiProvidersMatrix"></div>
+        </div>
+
+        <!-- Tab 4: Account, Quotas & Admin Governance -->
+        <div class="ai-tab-panel" id="tabAccount">
+          <div id="aiAuthFormsWrap" class="ai-auth-grid">
+            <form id="aiLoginForm" class="ai-panel-form ai-auth-card">
+              <h4>Sign In</h4>
+              <div class="form-group">
+                <label for="aiLoginEmail">Email</label>
+                <input type="email" id="aiLoginEmail" placeholder="you@company.com" required>
+              </div>
+              <div class="form-group">
+                <label for="aiLoginPassword">Password</label>
+                <input type="password" id="aiLoginPassword" placeholder="Minimum 8 characters" required>
+              </div>
+              <button type="submit" class="btn btn-primary full-width">Sign In</button>
+            </form>
+
+            <form id="aiRegisterForm" class="ai-panel-form ai-auth-card">
+              <h4>Create Workspace Account</h4>
+              <div class="form-group">
+                <label for="aiRegName">Full Name</label>
+                <input type="text" id="aiRegName" placeholder="Alex Morgan" required>
+              </div>
+              <div class="form-group">
+                <label for="aiRegOrg">Organization / Company</label>
+                <input type="text" id="aiRegOrg" placeholder="e.g. AfriVertex Enterprise">
+              </div>
+              <div class="form-group">
+                <label for="aiRegEmail">Email</label>
+                <input type="email" id="aiRegEmail" placeholder="alex@enterprise.com" required>
+              </div>
+              <div class="form-group">
+                <label for="aiRegPassword">Password (8+ chars)</label>
+                <input type="password" id="aiRegPassword" minlength="8" placeholder="Create strong password" required>
+              </div>
+              <button type="submit" class="btn btn-secondary full-width">Create Account</button>
+            </form>
+          </div>
+
+          <div id="aiProfileDashboard" class="ai-profile-dashboard ai-hidden-block">
+            <div class="ai-profile-banner">
+              <div>
+                <h4 id="aiProfileUserName">Authenticated User</h4>
+                <p id="aiProfileUserMeta">Plan &amp; Organization</p>
+              </div>
+              <div class="ai-profile-actions">
+                <button type="button" class="btn btn-secondary" id="aiExportAccountBtn">Export My Data</button>
+                <button type="button" class="btn btn-secondary" id="aiLogoutBtn">Sign Out</button>
+              </div>
+            </div>
+            <div class="ai-admin-panel" id="aiAdminOverviewPanel"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating AfriVertex AI Assistant Dock -->
+  <div class="ai-floating-widget" id="aiFloatingWidget">
+    <div class="ai-floating-drawer" id="aiFloatingDrawer" aria-hidden="true">
+      <div class="ai-float-header">
+        <div class="ai-float-title">
+          <span class="live-pulse-dot" aria-hidden="true"></span>
+          <span>AfriVertex AI Assistant</span>
+        </div>
+        <div class="ai-float-controls">
+          <a href="#ai-studio" class="ai-float-expand" id="aiFloatExpandLink" title="Open Full AI Command Studio">Full Studio</a>
+          <button type="button" class="ai-float-close" id="aiFloatingClose" aria-label="Minimize AI Assistant">&times;</button>
+        </div>
+      </div>
+      <div class="ai-float-modebar">
+        <button type="button" class="ai-float-mode-btn active" data-float-provider="auto">Auto-Route</button>
+        <button type="button" class="ai-float-mode-btn" data-float-provider="council">AI Council</button>
+        <button type="button" class="ai-float-mode-btn" data-float-provider="perplexity">Web Search</button>
+        <button type="button" class="ai-float-mode-btn" data-float-provider="deepseek">Code</button>
+      </div>
+      <div class="ai-float-messages" id="aiFloatingMessages" aria-live="polite">
+        <div class="ai-float-welcome">
+          Ask anything about software, business strategy, research, or AfriVertex Solutions. Responses are blended intelligently and written naturally.
+        </div>
+      </div>
+      <form class="ai-float-form" id="aiFloatingForm">
+        <input type="text" id="aiFloatingInput" placeholder="Ask AfriVertex AI..." aria-label="Quick question for AfriVertex AI" required>
+        <button type="submit" class="btn btn-primary ai-float-send-btn" id="aiFloatingSendBtn">Send</button>
+      </form>
+    </div>
+
+    <button type="button" class="ai-floating-trigger" id="aiFloatingToggle" aria-label="Ask AfriVertex AI" aria-expanded="false">
+      <span class="ai-float-trigger-dot" aria-hidden="true"></span>
+      <span>Ask AfriVertex AI</span>
+    </button>
+  </div>
+
   <!-- Scripts – deferred so HTML parses first -->
-  <script src="script.js?v=2.4" defer></script>
+  <script src="ai-client.js?v=2.5" defer></script>
+  <script src="script.js?v=2.5" defer></script>
 </body>
 
 </html>

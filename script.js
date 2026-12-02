@@ -746,6 +746,7 @@
 
       // Searchable Directory
       const searchItems = [
+        { title: 'AfriVertex Multi-AI Studio', desc: 'ChatGPT, Claude, DeepSeek, Gemini, Perplexity, Open-Source & Multi-AI Council', section: 'ai-studio', tag: 'AfriVertex AI' },
         { title: 'Website Development', desc: 'Scalable web architectures & enterprise portals (Next.js, React)', section: 'services', tag: 'Core Capability' },
         { title: 'Mobile App Development', desc: 'High-velocity iOS, Android & Flutter cross-platform engineering', section: 'services', tag: 'Mobile' },
         { title: 'Branding Services', desc: 'Enterprise design systems, typography & digital brand identities', section: 'services', tag: 'Design' },
