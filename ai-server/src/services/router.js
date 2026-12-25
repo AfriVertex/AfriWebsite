@@ -31,7 +31,7 @@ const CAPABILITY_RULES = [
     capability: 'business',
     preferredOrder: ['anthropic', 'openai', 'perplexity', 'gemini', 'deepseek'],
     reason: 'Business intelligence, financial analysis, and strategic advisory match Claude & ChatGPT reasoning.',
-    keywords: /\b(revenue|profit|margin|roi|forecast|financial|budget|cash flow|valuation|kpi|strategy|swot|business plan|pricing|enterprise|investor|procurement|liberia|africa market)\b/i
+    keywords: /\b(revenue|profit|margin|roi|forecast|financial|budget|cash flow|valuation|kpi|strategy|swot|business plan|pricing|enterprise|investor|procurement|africa market|liberian economy)\b/i
   },
   {
     capability: 'data',

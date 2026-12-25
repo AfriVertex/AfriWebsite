@@ -15,6 +15,7 @@ const { DATA_DIR } = require('../src/services/storage');
 const { selectModel } = require('../src/services/router');
 const { cleanRoboticPhrasing, buildHumanizedSystemPrompt } = require('../src/services/humanizer');
 const { searchKnowledge } = require('../src/services/knowledgeCenter');
+const { optimizeSearchQuery, evaluateSafeMath } = require('../src/services/webSearch');
 const { createApp } = require('../src/server');
 
 test('Router selects DeepSeek for programming tasks and Perplexity for sourced web research', () => {
@@ -46,16 +47,42 @@ test('Humanizer strips robotic boilerplate openers while preserving code blocks 
   assert.ok(!cleaned.includes('fast-paced digital world'), 'Robotic cliché should be removed');
   assert.ok(cleaned.includes('const x = "Certainly! Keep code exact";'), 'Code block must stay unmodified');
 
-  const sys = buildHumanizedSystemPrompt({ tone: 'executive', language: 'French' });
+  const sys = buildHumanizedSystemPrompt({
+    tone: 'executive',
+    language: 'French',
+    webResults: [{ title: 'Test Web Fact', source: 'Wikipedia', url: 'https://en.wikipedia.org', snippet: 'Verified web detail.' }]
+  });
   assert.ok(sys.includes('French'));
-  assert.ok(sys.includes('bottom-line insight'));
+  assert.ok(sys.includes('Live Internet Search Grounding'));
+  assert.ok(sys.includes('Important Scope Rule'));
 });
 
-test('Knowledge Center retrieves official AfriVertex facts and partner deployments', () => {
-  const hits = searchKnowledge('Where is AfriVertex headquarters and who are the partners like GEOMINING?');
-  assert.ok(hits.length > 0, 'Should match built-in AfriVertex docs');
-  const combined = hits.map((h) => h.excerpt).join(' ');
+test('Knowledge Center retrieves AfriVertex docs only for AfriVertex queries and ignores unrelated world questions', () => {
+  const brandHits = searchKnowledge('Where is AfriVertex headquarters and who are the partners like GEOMINING?');
+  assert.ok(brandHits.length > 0, 'Should match built-in AfriVertex docs');
+  const combined = brandHits.map((h) => h.excerpt).join(' ');
   assert.ok(combined.includes('Monrovia, Liberia'));
+
+  const worldQuestionHits = searchKnowledge('What is photosynthesis in plant biology?');
+  assert.equal(worldQuestionHits.length, 0, 'General biology query must not return AfriVertex website bio');
+
+  const aiWorldHits = searchKnowledge('How does transformer attention work in artificial intelligence?');
+  assert.equal(aiWorldHits.length, 0, 'General AI question must not be hijacked by AfriVertex website bio');
+});
+
+test('WebSearch query optimizer and safe calculator work accurately', () => {
+  const q1 = optimizeSearchQuery('Can you tell me about the President of Liberia?');
+  assert.ok(!q1.toLowerCase().startsWith('can you'), 'Should strip polite conversational prefix');
+  assert.ok(q1.includes('President of Liberia'));
+
+  const q2 = optimizeSearchQuery('Please explain what is photosynthesis?');
+  assert.ok(!q2.toLowerCase().startsWith('please'), 'Should strip conversational filler');
+  assert.ok(q2.toLowerCase().includes('photosynthesis'));
+
+  const math = evaluateSafeMath('What is 25 * 4 + 10?');
+  assert.ok(math);
+  assert.equal(math.result, 110);
+  assert.equal(evaluateSafeMath('Who is president of Liberia?'), null);
 });
 
 test('Express API server handles health, chat preview, council, knowledge, and auth flow', async (t) => {
@@ -87,17 +114,27 @@ test('Express API server handles health, chat preview, council, knowledge, and a
   const chatRes = await fetch(`${baseUrl}/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt: 'Tell me about AfriVertex services in Monrovia' })
+    body: JSON.stringify({ prompt: 'Tell me about AfriVertex services in Monrovia', useWebSearch: false })
   });
   assert.equal(chatRes.status, 200);
   const chat = await chatRes.json();
   assert.ok(chat.answer.includes('Monrovia'));
   assert.ok(Array.isArray(chat.knowledgeSources));
 
+  // Math test runs deterministically offline too
+  const mathRes = await fetch(`${baseUrl}/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ prompt: 'Calculate 150 * 4', useWebSearch: true })
+  });
+  assert.equal(mathRes.status, 200);
+  const mathData = await mathRes.json();
+  assert.ok(mathData.answer.includes('600'));
+
   const councilRes = await fetch(`${baseUrl}/council`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt: 'Compare cloud architectures for a Liberian bank' })
+    body: JSON.stringify({ prompt: 'What is 12 * 12?', useWebSearch: true })
   });
   assert.equal(councilRes.status, 200);
   const council = await councilRes.json();
@@ -122,7 +159,7 @@ test('Express API server handles health, chat preview, council, knowledge, and a
       'Content-Type': 'application/json',
       Authorization: `Bearer ${reg.token}`
     },
-    body: JSON.stringify({ prompt: 'How fast is AfriVertex support SLA?' })
+    body: JSON.stringify({ prompt: 'How fast is AfriVertex support SLA?', useWebSearch: false })
   });
   assert.equal(authedChatRes.status, 200);
   const authedChat = await authedChatRes.json();

@@ -19,6 +19,7 @@ async function invokeProvider({
   attachment = null,
   documentText = '',
   knowledgeContext = [],
+  webSearch = null,
   assistant = null,
   humanizePolish = true,
   temperature = 0.65
@@ -38,6 +39,7 @@ async function invokeProvider({
       routing,
       prompt: lastUserPrompt,
       knowledgeContext,
+      webSearch,
       documentText,
       assistant
     });

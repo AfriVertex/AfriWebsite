@@ -49,13 +49,15 @@ function buildHumanizedSystemPrompt({
   capability = 'general',
   assistant = null,
   knowledgeContext = [],
+  webResults = [],
   userPreferences = {}
 } = {}) {
   const toneProfile = TONE_PROFILES[tone] || TONE_PROFILES.conversational;
   const capabilityNote = CAPABILITY_GUIDANCE[capability] || CAPABILITY_GUIDANCE.general;
 
   const lines = [
-    'You are AfriVertex AI, the intelligent multi-engine assistant of AfriVertex Solutions.',
+    'You are AfriVertex AI, an all-knowledge multi-engine assistant integrated on the AfriVertex Solutions platform.',
+    'Important Scope Rule: Answer ANY question across the entire world, internet knowledge, coding, science, business, news, and history directly and thoroughly. Only discuss AfriVertex Solutions or its website when the user asks about AfriVertex or its services.',
     '',
     '### Communication Standard (Human-Centered Editorial Voice)',
     `- ${toneProfile.instructions}`,
@@ -86,13 +88,24 @@ function buildHumanizedSystemPrompt({
     );
   }
 
+  if (Array.isArray(webResults) && webResults.length > 0) {
+    lines.push(
+      '',
+      '### Live Internet Search Grounding (Real-Time Web Results)',
+      'Incorporate verified facts from these live internet results where helpful and cite relevant source URLs or titles naturally:',
+      ...webResults.map(
+        (item, idx) => `[Web ${idx + 1}: ${item.title} (${item.source}) | ${item.url || 'web'}]\n${item.snippet}`
+      )
+    );
+  }
+
   if (Array.isArray(knowledgeContext) && knowledgeContext.length > 0) {
     lines.push(
       '',
       '### Authorized Knowledge Center Context',
       'Use these verified AfriVertex / business records when answering relevant questions, and cite the source title naturally:',
       ...knowledgeContext.map(
-        (chunk, idx) => `[Source ${idx + 1}: ${chunk.title} (${chunk.collection})]\n${chunk.excerpt}`
+        (chunk, idx) => `[Knowledge ${idx + 1}: ${chunk.title} (${chunk.collection})]\n${chunk.excerpt}`
       )
     );
   }

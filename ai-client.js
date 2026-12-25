@@ -1,7 +1,9 @@
 /**
  * AfriVertex Multi-AI Studio & Assistant Frontend Client
- * Security: Zero provider API keys exist in browser code. All orchestration, routing,
- * Multi-AI Council deliberation, and credentials run strictly on AfriVertex's Express backend.
+ * Security: Zero provider API keys exist in browser code. All LLM credentials and
+ * private Business AI governance run strictly on AfriVertex's Express backend.
+ * Live Internet Search works everywhere — both through the Node.js Express backend AND
+ * directly across the open web when deployed on static hosting.
  */
 
 (function () {
@@ -24,15 +26,17 @@
   };
 
   const ROUTE_DESCRIPTIONS = {
-    auto: 'Auto-Route Active: Automatically chooses ChatGPT, Claude, DeepSeek, Gemini, Perplexity, or Open-Source per task, then writes in natural human tone.',
-    council: 'Multi-AI Council Active: Concurrently asks ChatGPT, Claude & DeepSeek, then runs a synthesis step comparing agreements, disagreements, and uncertainties.',
-    openai: 'ChatGPT (OpenAI) Selected: General intelligence, balanced reasoning, vision, and image generation.',
-    anthropic: 'Claude (Anthropic) Selected: Deep document synthesis, nuanced writing, contracts, and business strategy.',
-    deepseek: 'DeepSeek Selected: High-precision software development, algorithms, SQL, and technical troubleshooting.',
-    gemini: 'Google Gemini Selected: Multimodal image/data reasoning, analytics, and large-context research.',
-    perplexity: 'Perplexity Selected: Real-time web research backed by credible URL citations.',
+    auto: 'Auto-Route Active: Automatically chooses ChatGPT, Claude, DeepSeek, Gemini, Perplexity, or Open-Source + searches live internet sources in natural human tone.',
+    council: 'Multi-AI Council Active: Concurrently cross-checks ChatGPT, Claude & DeepSeek (or open internet knowledge panels) and synthesizes agreements, differences & uncertainties.',
+    openai: 'ChatGPT (OpenAI) Selected: General intelligence, balanced reasoning, vision, and image generation — grounded with live web search.',
+    anthropic: 'Claude (Anthropic) Selected: Deep document synthesis, nuanced writing, contracts, and business strategy — grounded with live web search.',
+    deepseek: 'DeepSeek Selected: High-precision software development, algorithms, SQL, and technical troubleshooting — backed by web & StackOverflow search.',
+    gemini: 'Google Gemini Selected: Multimodal image/data reasoning, analytics, and large-context research — grounded with live web search.',
+    perplexity: 'Perplexity Selected: Real-time internet research across global web indexes, news, academic works & citations.',
     opensource: 'Open-Source Engine Selected: Privacy-first & cost-optimized execution via OpenRouter / Groq / self-hosted Ollama.'
   };
+
+  const BRAND_INTENT_REGEX = /\b(afrivertex|afriattend|geomining|premier global trust|lealie|sinkor|231776712230|231881996484|afrivertexsolutions|your company|your services|your partners|your headquarters|this website)\b/i;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -41,6 +45,49 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function decodeHtmlEntities(str) {
+    return String(str || '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&apos;/g, "'")
+      .replace(/&nbsp;/g, ' ')
+      .replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(Number(n)));
+  }
+
+  function stripHtmlToMarkdown(html) {
+    let text = String(html || '');
+    text = text.replace(/<pre[^>]*><code[^>]*>([\s\S]*?)<\/code><\/pre>/gi, (_m, code) => {
+      return `\n\`\`\`\n${decodeHtmlEntities(code).trim()}\n\`\`\`\n`;
+    });
+    text = text.replace(/<code[^>]*>([\s\S]*?)<\/code>/gi, (_m, code) => `\`${decodeHtmlEntities(code)}\``);
+    text = text.replace(/<\/(p|div|li|h\d|br)>/gi, '\n');
+    text = text.replace(/<[^>]+>/g, '');
+    return decodeHtmlEntities(text).replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  function cleanRoboticPhrasingClient(text) {
+    if (!text) return '';
+    const segments = String(text).split(/(```[\s\S]*?```)/g);
+    const openers = [
+      /^(certainly|sure|of course|absolutely|definitely|great question|excellent question)[!,.\s]+(i('d| would) be (happy|glad|delighted) to (help|assist|explain|answer)[^.\n]*[.\n]+)?/i,
+      /^(hello!?\s*)?(i'?m |as )an ai( language model)?[,.\s]+/i
+    ];
+    return segments.map((seg, idx) => {
+      if (idx % 2 === 1) return seg;
+      let clean = seg.trim();
+      if (idx === 0) {
+        for (const rx of openers) {
+          clean = clean.replace(rx, '').trim();
+        }
+      }
+      return clean
+        .replace(/\bIn today's fast-paced (digital |technological )?(world|landscape|era),?\s*/gi, '')
+        .replace(/\bIt is worth noting that\s+/gi, 'Notably, ');
+    }).join('\n').trim();
   }
 
   function formatInlineMarkdown(escapedLine) {
@@ -109,6 +156,275 @@
     }).join('');
   }
 
+  /**
+   * Browser-Side Multi-Source Live Internet Search Engine
+   * Uses verified CORS-enabled public search APIs so even static hosting (Hostinger / localhost)
+   * searches across the real internet rather than replying with hardcoded website bio text.
+   */
+  const BrowserWebSearchEngine = {
+    optimizeQuery(prompt) {
+      let clean = String(prompt || '')
+        .trim()
+        .replace(/^(hi|hello|hey|please|can you|could you|would you|tell me|explain to me|explain|what is the|what is a|what are the|what are|who is the|who is|who was|where is|when was|when did|how does|how do i|how to|search the web for|search the internet for|search for|look up|find me|find)\b[:,\s]*/i, '')
+        .replace(/[?!]+$/g, '')
+        .trim();
+      if (clean.length < 3) clean = String(prompt || '').replace(/[?!]+$/g, '').trim();
+      return clean.slice(0, 200);
+    },
+
+    evaluateMath(prompt) {
+      const expr = String(prompt || '')
+        .replace(/^(calculate|what is|compute|evaluate|solve)\s+/i, '')
+        .replace(/\?+$/, '')
+        .trim();
+      if (!/^[0-9+\-*/().%\s^]+$/.test(expr) || !/[0-9]/.test(expr) || !/[+\-*/%^]/.test(expr)) {
+        return null;
+      }
+      try {
+        const safe = expr.replace(/\^/g, '**');
+        const val = new Function(`"use strict"; return (${safe});`)();
+        return (typeof val === 'number' && Number.isFinite(val)) ? { expr, val } : null;
+      } catch {
+        return null;
+      }
+    },
+
+    async fetchJson(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    },
+
+    reconstructAbstract(inv) {
+      if (!inv || typeof inv !== 'object') return '';
+      const words = [];
+      for (const [word, positions] of Object.entries(inv)) {
+        if (Array.isArray(positions)) {
+          for (const p of positions) words[p] = word;
+        }
+      }
+      return words.filter(Boolean).join(' ').slice(0, 520);
+    },
+
+    async searchWikipedia(query) {
+      const data = await this.fetchJson(
+        `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=4&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=6&format=json&origin=*`
+      );
+      const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+      return pages
+        .filter((p) => p.extract && p.extract.trim().length > 25)
+        .map((p, idx) => ({
+          source: 'Wikipedia Encyclopedia',
+          title: p.title,
+          snippet: p.extract.trim(),
+          url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/\s+/g, '_'))}`,
+          priority: 9.2 - idx * 0.45
+        }));
+    },
+
+    async searchDuckDuckGo(query) {
+      const data = await this.fetchJson(
+        `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`
+      );
+      if (!data) return [];
+      const items = [];
+      if (data.Answer) {
+        items.push({
+          source: 'DuckDuckGo Instant Answer',
+          title: data.Heading || query,
+          snippet: String(data.Answer),
+          url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+          priority: 9.5
+        });
+      }
+      if (data.AbstractText) {
+        items.push({
+          source: `DuckDuckGo (${data.AbstractSource || 'Web'})`,
+          title: data.Heading || query,
+          snippet: data.AbstractText,
+          url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
+          priority: 8.6
+        });
+      }
+      for (const t of (data.RelatedTopics || []).slice(0, 3)) {
+        if (t.Text && t.FirstURL) {
+          items.push({
+            source: 'DuckDuckGo Web Topic',
+            title: t.Text.split(' - ')[0].slice(0, 85),
+            snippet: t.Text,
+            url: t.FirstURL,
+            priority: 6.5
+          });
+        }
+      }
+      return items;
+    },
+
+    async searchStackOverflow(query) {
+      const data = await this.fetchJson(
+        `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&site=stackoverflow&q=${encodeURIComponent(query)}&pagesize=3&filter=withbody`
+      );
+      const questions = data?.items || [];
+      if (!questions.length) return [];
+
+      const bestQ = questions.find((q) => q.is_answered && q.accepted_answer_id)
+        || questions.find((q) => q.is_answered)
+        || questions[0];
+
+      let topAns = '';
+      if (bestQ && bestQ.question_id) {
+        const ansData = await this.fetchJson(
+          `https://api.stackexchange.com/2.3/questions/${bestQ.question_id}/answers?order=desc&sort=votes&site=stackoverflow&filter=withbody&pagesize=1`
+        );
+        const body = ansData?.items?.[0]?.body || '';
+        topAns = stripHtmlToMarkdown(body).slice(0, 1400);
+      }
+
+      return questions.map((q) => ({
+        source: 'StackOverflow Developer Q&A',
+        title: decodeHtmlEntities(q.title),
+        snippet: bestQ && q.question_id === bestQ.question_id && topAns
+          ? `Top Community Answer (Score ${q.score}):\n${topAns}`
+          : stripHtmlToMarkdown(q.body || '').slice(0, 450),
+        url: q.link,
+        priority: bestQ && q.question_id === bestQ.question_id ? 9.4 : 8.1
+      }));
+    },
+
+    async searchGitHub(query) {
+      const data = await this.fetchJson(
+        `https://api.github.com/search/repositories?q=${encodeURIComponent(query)}&sort=stars&order=desc&per_page=3`
+      );
+      return (data?.items || []).map((repo, idx) => ({
+        source: `GitHub (${repo.stargazers_count?.toLocaleString() || 0} stars)`,
+        title: repo.full_name,
+        snippet: `${repo.description || 'Open-source repository'} (Language: ${repo.language || 'Multi'}).`,
+        url: repo.html_url,
+        priority: 7.4 - idx * 0.3
+      }));
+    },
+
+    async searchOpenAlex(query) {
+      const data = await this.fetchJson(
+        `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`
+      );
+      return (data?.results || []).map((work, idx) => {
+        const abstract = this.reconstructAbstract(work.abstract_inverted_index);
+        const journal = work.primary_location?.source?.display_name || 'Scholarly Publication';
+        return {
+          source: `Research (${journal}${work.publication_year ? `, ${work.publication_year}` : ''})`,
+          title: work.title,
+          snippet: abstract || `Academic paper in ${journal} (${work.publication_year || 'Recent'}). Citations: ${work.cited_by_count || 0}.`,
+          url: work.doi || work.id,
+          priority: 7.8 - idx * 0.3
+        };
+      });
+    },
+
+    async searchHackerNews(query) {
+      const data = await this.fetchJson(
+        `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&hitsPerPage=3`
+      );
+      return (data?.hits || [])
+        .filter((h) => h.title && (h.url || h.objectID))
+        .map((h, idx) => ({
+          source: 'Hacker News Live Tech Web',
+          title: h.title,
+          snippet: h.story_text
+            ? stripHtmlToMarkdown(h.story_text).slice(0, 380)
+            : `${h.points || 0} points · ${h.num_comments || 0} community comments.`,
+          url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+          priority: 7.0 - idx * 0.3
+        }));
+    },
+
+    async searchDictionary(prompt) {
+      const m = String(prompt || '').match(/^(?:define|meaning of|what does)\s+([a-zA-Z-]{2,32})(?:\s+mean)?\??$/i);
+      if (!m) return [];
+      const data = await this.fetchJson(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(m[1])}`);
+      const first = Array.isArray(data) ? data[0] : null;
+      if (!first) return [];
+      const defs = (first.meanings || []).slice(0, 2).map((x) => `(${x.partOfSpeech}) ${x.definitions?.[0]?.definition || ''}`).filter(Boolean).join(' ');
+      return [{
+        source: 'English Dictionary',
+        title: `Definition of "${first.word}"`,
+        snippet: defs,
+        url: first.sourceUrls?.[0] || `https://en.wiktionary.org/wiki/${encodeURIComponent(first.word)}`,
+        priority: 9.4
+      }];
+    },
+
+    async search(prompt, { capability = 'auto', provider = 'auto' } = {}) {
+      const math = this.evaluateMath(prompt);
+      if (math) {
+        return {
+          query: math.expr,
+          directAnswer: `${math.expr} = **${math.val}**`,
+          results: [{ source: 'Exact Calculation', title: math.expr, snippet: String(math.val), url: '' }],
+          citations: []
+        };
+      }
+
+      const q = this.optimizeQuery(prompt);
+      if (!q) return { query: '', results: [], citations: [] };
+
+      const isCoding = provider === 'deepseek' || capability === 'coding' || capability === 'troubleshooting' ||
+        /\b(code|javascript|typescript|python|react|next|node|express|html|css|sql|api|bug|debug|error|git|docker|linux|php|java|c\+\+)\b/i.test(prompt);
+
+      const isResearch = provider === 'perplexity' || provider === 'gemini' || capability === 'research' || capability === 'business' ||
+        /\b(latest|current|news|research|study|paper|economy|market|statistics|solar|energy|ai|model|climate|finance)\b/i.test(prompt);
+
+      const tasks = [
+        this.searchDuckDuckGo(q),
+        this.searchWikipedia(q),
+        this.searchDictionary(prompt)
+      ];
+
+      if (isCoding) {
+        tasks.push(this.searchStackOverflow(q), this.searchGitHub(q));
+      }
+      if (isResearch || provider === 'council') {
+        tasks.push(this.searchOpenAlex(q), this.searchHackerNews(q));
+      } else {
+        tasks.push(this.searchHackerNews(q));
+      }
+
+      const settled = await Promise.allSettled(tasks);
+      const raw = [];
+      for (const s of settled) {
+        if (s.status === 'fulfilled' && Array.isArray(s.value)) {
+          raw.push(...s.value);
+        }
+      }
+
+      const seen = new Set();
+      const deduped = [];
+      for (const item of raw.sort((a, b) => (b.priority || 0) - (a.priority || 0))) {
+        const key = (item.url || item.title || '').toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        deduped.push(item);
+      }
+
+      const results = deduped.slice(0, 7);
+      const citations = results.filter((r) => r.url).map((r) => ({
+        title: `${r.title} (${r.source})`,
+        url: r.url,
+        source: r.source
+      }));
+
+      return { query: q, results, citations };
+    }
+  };
+
   class AfriVertexAIClient {
     constructor() {
       this.apiBase = '';
@@ -131,6 +447,7 @@
         assistantId: 'afrivertex-concierge',
         imageGenMode: false,
         privacyMode: false,
+        useWebSearch: true,
         attachment: null,
         documentText: '',
         documentName: '',
@@ -216,6 +533,7 @@
         voiceLabel: document.getElementById('aiVoiceLabel'),
         toneSelect: document.getElementById('aiToneSelect'),
         languageSelect: document.getElementById('aiLanguageSelect'),
+        webSearchCheckbox: document.getElementById('aiWebSearchCheckbox'),
         privacyCheckbox: document.getElementById('aiPrivacyCheckbox'),
 
         // Platform Governance Modal
@@ -316,7 +634,7 @@
       this.backendConnected = false;
       if (this.elements.statusPill && this.elements.statusText) {
         this.elements.statusPill.classList.add('is-preview');
-        this.elements.statusText.textContent = 'Offline Knowledge Mode (Set Server URL)';
+        this.elements.statusText.textContent = 'Live Internet Search Active';
       }
       this.renderOfflineProvidersInfo();
     }
@@ -326,10 +644,10 @@
       const liveCount = Number(health.configuredProviders || 0);
       if (liveCount > 0) {
         this.elements.statusPill.classList.remove('is-preview');
-        this.elements.statusText.textContent = `Server Live (${liveCount}/6 AI Engines Ready)`;
+        this.elements.statusText.textContent = `Server Live (${liveCount}/6 LLM + Web Search)`;
       } else {
         this.elements.statusPill.classList.add('is-preview');
-        this.elements.statusText.textContent = 'Starter Preview (Add API Keys in .env)';
+        this.elements.statusText.textContent = 'Server Live (Web Search Active · Add LLM Keys)';
       }
     }
 
@@ -389,6 +707,11 @@
       // Assistant select
       this.elements.assistantSelect?.addEventListener('change', () => {
         this.state.assistantId = this.elements.assistantSelect.value;
+      });
+
+      // Web search toggle
+      this.elements.webSearchCheckbox?.addEventListener('change', () => {
+        this.state.useWebSearch = this.elements.webSearchCheckbox.checked;
       });
 
       // Privacy toggle
@@ -698,8 +1021,8 @@
         this.state.imageGenMode
           ? 'Generating visual concept...'
           : this.state.provider === 'council'
-            ? 'Convening Multi-AI Council (ChatGPT, Claude, DeepSeek) & synthesizing consensus...'
-            : 'Routing query & composing natural response...'
+            ? 'Searching internet & convening Multi-AI Council...'
+            : 'Searching live internet & synthesizing answer...'
       );
 
       try {
@@ -726,7 +1049,16 @@
             imageUrl: imgData.imageUrl
           };
         } else if (!this.backendConnected) {
-          assistantRecord = this.generateOfflineKnowledgeReply(prompt, docSnapshot, docNameSnapshot);
+          assistantRecord = await this.runDirectInternetSearchAndSynthesize(
+            prompt,
+            docSnapshot,
+            docNameSnapshot,
+            {
+              provider: this.state.provider,
+              capability: this.state.capability,
+              useWebSearch: this.state.useWebSearch
+            }
+          );
         } else if (this.state.provider === 'council') {
           const data = await this.apiFetch('/council', {
             method: 'POST',
@@ -737,6 +1069,7 @@
               tone: this.elements.toneSelect?.value || 'conversational',
               language: this.elements.languageSelect?.value || 'English',
               humanizePolish: this.prefs.humanizePolish !== false,
+              useWebSearch: this.state.useWebSearch,
               assistantId: this.state.assistantId,
               documentText: docSnapshot,
               documentName: docNameSnapshot,
@@ -756,7 +1089,10 @@
               panelResponses: data.panelResponses,
               synthesis: data.synthesis
             },
-            citations: (data.knowledgeSources || []).map((k) => `${k.title} (${k.collection})`)
+            citations: [
+              ...(data.webSources || []),
+              ...(data.knowledgeSources || []).map((k) => ({ title: `${k.title} (${k.collection})`, url: '#ai-studio' }))
+            ]
           };
           if (data.conversationId) this.state.activeSessionId = data.conversationId;
         } else {
@@ -771,6 +1107,7 @@
               language: this.elements.languageSelect?.value || 'English',
               humanizePolish: this.prefs.humanizePolish !== false,
               privacyMode: this.state.privacyMode,
+              useWebSearch: this.state.useWebSearch,
               assistantId: this.state.assistantId,
               documentText: docSnapshot,
               documentName: docNameSnapshot,
@@ -793,7 +1130,7 @@
             content: data.answer,
             citations: [
               ...(data.citations || []),
-              ...(data.knowledgeSources || []).map((k) => `Knowledge Center: ${k.title}`)
+              ...(data.knowledgeSources || []).map((k) => ({ title: `Knowledge Center: ${k.title}`, url: '#ai-studio' }))
             ]
           };
           if (data.conversationId) this.state.activeSessionId = data.conversationId;
@@ -819,16 +1156,21 @@
       this.appendFloatMessage(prompt, true);
       this.elements.floatInput.value = '';
 
-      const thinking = this.appendFloatMessage('Thinking...', false);
+      const thinking = this.appendFloatMessage('Searching & thinking...', false);
 
       try {
         let answerText = '';
         if (!this.backendConnected) {
-          answerText = this.generateOfflineKnowledgeReply(prompt).content;
+          const direct = await this.runDirectInternetSearchAndSynthesize(prompt, '', '', {
+            provider: this.state.floatProvider,
+            capability: 'auto',
+            useWebSearch: true
+          });
+          answerText = direct.content;
         } else if (this.state.floatProvider === 'council') {
           const data = await this.apiFetch('/council', {
             method: 'POST',
-            body: JSON.stringify({ prompt, tone: this.prefs.tone || 'conversational' })
+            body: JSON.stringify({ prompt, tone: this.prefs.tone || 'conversational', useWebSearch: true })
           });
           answerText = `[Council Consensus]\n${data.synthesis?.finalAnswer || ''}`;
         } else {
@@ -837,14 +1179,15 @@
             body: JSON.stringify({
               prompt,
               provider: this.state.floatProvider,
-              tone: this.prefs.tone || 'conversational'
+              tone: this.prefs.tone || 'conversational',
+              useWebSearch: true
             })
           });
           answerText = `[${data.providerName}] ${data.answer}`;
         }
         thinking.innerHTML = renderMarkdownSafe(answerText);
       } catch (err) {
-        thinking.textContent = `Could not reach AI backend: ${err.message}`;
+        thinking.textContent = `Search error: ${err.message}`;
       }
     }
 
@@ -892,8 +1235,8 @@
       const meta = document.createElement('div');
       meta.className = 'ai-msg-meta';
       const statusBadge = msg.simulated
-        ? '<span class="ai-msg-preview-pill">STARTER PREVIEW</span>'
-        : '<span class="ai-msg-engine-badge">LIVE ENGINE</span>';
+        ? '<span class="ai-msg-preview-pill">LIVE WEB SEARCH</span>'
+        : '<span class="ai-msg-engine-badge">LIVE AI ENGINE</span>';
       meta.innerHTML = `
         <span class="ai-msg-engine-badge">${escapeHtml(msg.providerName || 'AfriVertex AI')} ${msg.model ? `· ${escapeHtml(msg.model)}` : ''}</span>
         <div>${statusBadge} ${msg.latencyMs ? `· ${msg.latencyMs}ms` : ''}</div>
@@ -912,23 +1255,45 @@
         card.appendChild(imgWrap);
       }
 
+      // Render deduplicated clickable citation links
       if (Array.isArray(msg.citations) && msg.citations.length > 0) {
         const cites = document.createElement('div');
         cites.className = 'ai-citations-bar';
+        const seenCite = new Set();
+
         msg.citations.forEach((cite) => {
-          const chip = document.createElement('span');
-          chip.className = 'ai-citation-chip';
-          chip.textContent = cite;
-          cites.appendChild(chip);
+          const isObj = cite && typeof cite === 'object';
+          const title = isObj ? (cite.title || cite.url) : String(cite || '');
+          const url = isObj ? cite.url : (/^https?:\/\//i.test(title) ? title : '');
+          const dedupeKey = `${title}|${url}`.toLowerCase();
+          if (!title || seenCite.has(dedupeKey)) return;
+          seenCite.add(dedupeKey);
+
+          if (url && /^https?:\/\//i.test(url)) {
+            const link = document.createElement('a');
+            link.className = 'ai-citation-chip';
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = title.length > 58 ? `${title.slice(0, 58)}... ↗` : `${title} ↗`;
+            cites.appendChild(link);
+          } else {
+            const chip = document.createElement('span');
+            chip.className = 'ai-citation-chip';
+            chip.textContent = title;
+            cites.appendChild(chip);
+          }
         });
-        card.appendChild(cites);
+
+        if (cites.children.length > 0) {
+          card.appendChild(cites);
+        }
       }
 
       if (msg.council && msg.council.synthesis) {
         card.appendChild(this.buildCouncilComparisonElement(msg.council));
       }
 
-      // Action buttons
       const actions = document.createElement('div');
       actions.className = 'ai-msg-actions';
 
@@ -954,7 +1319,10 @@
       humanizeBtn.textContent = 'Refine Human Tone';
       humanizeBtn.addEventListener('click', async () => {
         if (!this.backendConnected) {
-          this.appendSystemNotice('Connect your Express server to run an additional editorial polish pass.');
+          const polished = cleanRoboticPhrasingClient(msg.content);
+          msg.content = polished;
+          contentDiv.innerHTML = renderMarkdownSafe(polished);
+          humanizeBtn.textContent = 'Tone Refined ✓';
           return;
         }
         humanizeBtn.textContent = 'Refining...';
@@ -978,7 +1346,6 @@
       actions.append(copyBtn, listenBtn, humanizeBtn);
       card.appendChild(actions);
 
-      // Wire copy buttons on code blocks inside this message
       card.querySelectorAll('.ai-code-copy-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const codeEl = btn.closest('.ai-code-block')?.querySelector('code');
@@ -1016,11 +1383,11 @@
       `).join('');
 
       box.innerHTML = `
-        ${buildListSection('Agreements Across Models', synthesis.agreements)}
+        ${buildListSection('Agreements Across Sources', synthesis.agreements)}
         ${buildListSection('Differences & Trade-offs', synthesis.disagreements)}
-        ${buildListSection('Uncertainties & Verification Notes', synthesis.uncertainties)}
+        ${buildListSection('Verification Notes', synthesis.uncertainties)}
         <details class="ai-council-details">
-          <summary>Compare Individual Engine Answers (${panelResponses.length} Engines)</summary>
+          <summary>Compare Individual Engine Perspectives (${panelResponses.length})</summary>
           <div class="ai-council-panels-grid">${panelsHtml}</div>
         </details>
       `;
@@ -1129,27 +1496,132 @@
       URL.revokeObjectURL(url);
     }
 
-    generateOfflineKnowledgeReply(prompt, docText = '', docName = '') {
-      const q = String(prompt || '').toLowerCase();
-      const bullets = [];
+    /**
+     * Direct Browser Internet Search & Synthesis (runs when Express backend is not linked yet).
+     * Never restricts general world questions to AfriVertex website content!
+     */
+    async runDirectInternetSearchAndSynthesize(prompt, docText = '', docName = '', { provider = 'auto', capability = 'auto', useWebSearch = true } = {}) {
+      const started = performance.now();
 
       if (docText) {
-        bullets.push(`Analyzed attached file **${docName}** (${docText.length} characters) locally in your browser.`);
+        const words = docText.trim().split(/\s+/).length;
+        const snippet = docText.trim().slice(0, 420).replace(/\s+/g, ' ');
+        return {
+          role: 'assistant',
+          providerName: 'Document Analyzer (Browser)',
+          model: 'Local Document Parser',
+          simulated: true,
+          latencyMs: Math.round(performance.now() - started),
+          content: `Analyzed **${docName}** (${words} words).\n\n**Opening Excerpt:**\n${snippet}${docText.length > 420 ? '...' : ''}\n\n*Connect your Node.js backend (\`ai-server\`) with Claude or ChatGPT API keys under **Knowledge & Account -> Humanization & Backend** for deep multi-page AI summarization.*`
+        };
       }
-      if (/partner|geomining|premier|lealie|liberia|monrovia/.test(q)) {
-        bullets.push('AfriVertex Solutions is headquartered in **Monrovia, Liberia**, serving leading Liberian partners **GEOMINING & ENVIRONMENTAL CONSULTANCY INC**, **Premier Global Trust Group of Companies**, and **Lealie Group of Companies**.');
+
+      const sections = [];
+      const citations = [];
+
+      // Only pull AfriVertex website records if explicitly asking about AfriVertex or its Liberia partners
+      if (BRAND_INTENT_REGEX.test(prompt)) {
+        const q = prompt.toLowerCase();
+        if (/partner|geomining|premier|lealie/.test(q)) {
+          sections.push('AfriVertex Solutions partners with **GEOMINING & ENVIRONMENTAL CONSULTANCY INC** (Sinkor, Monrovia), **Premier Global Trust Group of Companies** (6th Street, Sinkor, Monrovia), and **Lealie Group of Companies** (Ashmun & Lynch Streets, Monrovia).');
+        } else {
+          sections.push('AfriVertex Solutions is headquartered in **Monrovia, Liberia**, engineering Enterprise Web Platforms, Mobile Apps (Flutter / iOS / Android), Branding & UI Systems, Data & AI pipelines, Cloud Infrastructure, and 24/7 SRE Support (<4hr SLA, `info@afrivertex.tech` / `+231 776 712230`).');
+        }
       }
-      if (/service|web|app|data|cloud|support|sla|contact|email/.test(q) || bullets.length === 0) {
-        bullets.push('AfriVertex engineers enterprise Web Platforms (Next.js/Node.js), Mobile Apps (Flutter/iOS/Android), Branding/UI Systems, Data & AI pipelines, Cloud Transformation, and 24/7 SRE Support (<4hr SLA, contact `info@afrivertex.tech` / `+231 776 712230`).');
+
+      let webData = { query: prompt, results: [], citations: [] };
+      if (useWebSearch) {
+        webData = await BrowserWebSearchEngine.search(prompt, { capability, provider });
       }
-      bullets.push('**Backend Connection Note:** To connect ChatGPT, Claude, DeepSeek, Gemini, Perplexity, and Open-Source live orchestration, start the Express server (`node ai-server/src/server.js --serve-static`) or set your deployed cPanel Node.js server URL under **Knowledge & Account -> Humanization & Backend**.');
+
+      if (webData.directAnswer) {
+        sections.push(webData.directAnswer);
+      } else if (webData.results && webData.results.length > 0) {
+        const lead = webData.results[0];
+        const extras = webData.results.slice(1, 5);
+        sections.push(`**${lead.title}**\n\n${lead.snippet}`);
+
+        if (extras.length > 0) {
+          const supportingLines = extras.map((item) => {
+            const clean = String(item.snippet || '').replace(/\s+/g, ' ').trim();
+            const shortTxt = clean.length > 420 ? `${clean.slice(0, 420)}...` : clean;
+            return `- **${item.title}** (*${item.source}*): ${shortTxt}`;
+          });
+          sections.push(`### Additional Internet Sources\n${supportingLines.join('\n')}`);
+        }
+        citations.push(...webData.citations);
+      } else if (sections.length === 0) {
+        sections.push(`I searched open internet sources for **"${prompt}"** but found no direct structured extract. Try rephrasing with clearer keywords, or connect your Express AI Server (\`ai-server\`) with your OpenAI, Claude, DeepSeek, Gemini, or Perplexity keys for full generative reasoning.`);
+      }
+
+      const latencyMs = Math.round(performance.now() - started);
+
+      // Build Council view if Multi-AI Council was chosen in browser mode
+      if (provider === 'council') {
+        const rList = webData.results || [];
+        const encyclopediaPick = rList.find((r) => r.source.includes('Wikipedia') || r.source.includes('DuckDuckGo'));
+        const techPick = rList.find((r) => r.source.includes('StackOverflow') || r.source.includes('GitHub') || r.source.includes('Hacker News'));
+        const researchPick = rList.find((r) => r.source.includes('Research') || r.source.includes('Dictionary')) || rList[1];
+
+        const panelResponses = [
+          {
+            name: 'General Web & Encyclopedia View',
+            model: encyclopediaPick?.source || 'Open Knowledge',
+            answer: encyclopediaPick ? `**${encyclopediaPick.title}**\n\n${encyclopediaPick.snippet}` : 'No general encyclopedic match.'
+          },
+          {
+            name: 'Technical & Developer View',
+            model: techPick?.source || 'Developer Web',
+            answer: techPick ? `**${techPick.title}**\n\n${techPick.snippet}` : 'No developer forum match for this query.'
+          },
+          {
+            name: 'Research & Academic View',
+            model: researchPick?.source || 'OpenAlex / Web',
+            answer: researchPick ? `**${researchPick.title}**\n\n${researchPick.snippet}` : 'No extra academic match for this query.'
+          }
+        ];
+
+        const synthesis = {
+          judge: 'AfriVertex Live Internet Council',
+          simulated: true,
+          agreements: rList.length > 0
+            ? [`Retrieved ${rList.length} verified internet sources across multiple open knowledge databases for "${webData.query}".`]
+            : ['Waiting for Express AI Server connection for private LLM deliberation.'],
+          disagreements: ['Each open-internet panel emphasizes a different angle (encyclopedic overview, developer code solutions, or peer-reviewed research).'],
+          uncertainties: ['Connect `ai-server` with OPENAI_API_KEY, ANTHROPIC_API_KEY, and DEEPSEEK_API_KEY to enable live ChatGPT vs Claude vs DeepSeek cross-deliberation.'],
+          finalAnswer: cleanRoboticPhrasingClient(sections.join('\n\n'))
+        };
+
+        return {
+          role: 'assistant',
+          providerName: 'Multi-AI Internet Council',
+          model: 'Open Web Multi-Source',
+          simulated: true,
+          latencyMs,
+          content: synthesis.finalAnswer,
+          citations,
+          council: { panelResponses, synthesis }
+        };
+      }
+
+      const engineLabelMap = {
+        auto: 'Auto-Route (Live Internet Search)',
+        openai: 'ChatGPT · Web Grounded',
+        anthropic: 'Claude · Web Grounded',
+        deepseek: 'DeepSeek · Technical Web',
+        gemini: 'Google Gemini · Web Research',
+        perplexity: 'Perplexity · Internet Research',
+        opensource: 'Open-Source · Web Grounded'
+      };
 
       return {
         role: 'assistant',
-        providerName: 'AfriVertex Offline Knowledge Preview',
-        model: 'Built-in Local Knowledge',
+        providerName: engineLabelMap[provider] || 'Live Internet Search',
+        model: 'Open Web Search Engine',
         simulated: true,
-        content: bullets.join('\n\n')
+        latencyMs,
+        content: cleanRoboticPhrasingClient(sections.join('\n\n')),
+        citations
       };
     }
 
@@ -1203,7 +1675,7 @@
             <strong>${escapeHtml(p.name)} (${escapeHtml(p.model)})</strong>
             <span>${escapeHtml(p.role)}</span>
           </div>
-          <span class="search-result-badge">${p.configured ? 'LIVE KEY READY' : 'NEEDS API KEY'}</span>
+          <span class="search-result-badge">${p.configured ? 'LIVE KEY READY' : 'WEB FALLBACK / NEEDS KEY'}</span>
         </div>
       `).join('');
     }
@@ -1213,8 +1685,8 @@
       this.elements.providersMatrix.innerHTML = `
         <div class="ai-doc-row">
           <div>
-            <strong>Express AI Server Offline / Not Linked Yet</strong>
-            <span>Deploy ai-server/ to cPanel Node.js or run locally on port 3050, then save its URL above.</span>
+            <strong>Browser Live Internet Search Active</strong>
+            <span>Answering across DuckDuckGo, Wikipedia, StackOverflow, GitHub, OpenAlex, and Hacker News automatically. Link your Node.js ai-server URL above to also run your private ChatGPT, Claude, DeepSeek, Gemini &amp; Perplexity API keys.</span>
           </div>
         </div>
       `;

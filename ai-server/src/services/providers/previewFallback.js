@@ -1,45 +1,51 @@
 /**
- * Honest Starter Preview Responder
- * Used ONLY when the selected provider's API key has not yet been configured in ai-server/.env.
- * Demonstrates intelligent routing, AfriVertex Knowledge Center RAG, document analysis,
- * and human-centered style while transparently stating that live provider activation needs API keys.
+ * Live Web-Grounded Fallback Responder
+ * Runs when a provider's paid LLM API key is not configured yet in ai-server/.env.
+ * Combines live internet search results (Wikipedia, DuckDuckGo, Google News, StackOverflow,
+ * OpenAlex, Hacker News) with Knowledge Center docs (when specifically relevant) so the AI
+ * gives real, accurate, sourced answers across the entire internet instead of static website copy.
  */
 
 'use strict';
+
+const { formatWebSearchSynthesis } = require('../webSearch');
 
 function generatePreviewResponse({
   providerInfo,
   routing,
   prompt,
   knowledgeContext = [],
+  webSearch = null,
   documentText = '',
   assistant = null
 }) {
-  const cleanPrompt = String(prompt || '').trim();
   const sections = [];
+  const citations = [];
 
-  if (knowledgeContext.length > 0) {
-    sections.push(
-      `Based on AfriVertex's verified Knowledge Center records, here is what applies directly to your request:`,
-      ...knowledgeContext.slice(0, 3).map((item) => `- **${item.title}**: ${item.excerpt}`)
-    );
-  } else if (documentText && documentText.trim().length > 0) {
+  if (documentText && documentText.trim().length > 0) {
     const wordCount = documentText.trim().split(/\s+/).length;
-    const previewSnippet = documentText.trim().slice(0, 280).replace(/\s+/g, ' ');
+    const previewSnippet = documentText.trim().slice(0, 320).replace(/\s+/g, ' ');
     sections.push(
-      `I received your attached document (${wordCount} words). Opening excerpt: "${previewSnippet}${documentText.length > 280 ? '...' : ''}".`,
-      `Once **${providerInfo.name}** (${providerInfo.apiKeyEnv}) is configured on the Express backend, this full document will be synthesized by **${providerInfo.name}** using your chosen tone.`
+      `Analyzed your attached document (${wordCount} words). Opening excerpt: "${previewSnippet}${documentText.length > 320 ? '...' : ''}".`,
+      `Set \`${providerInfo.apiKeyEnv}\` in \`ai-server/.env\` for full **${providerInfo.name}** multi-page synthesis and custom rewriting.`
     );
-  } else {
+  } else if (knowledgeContext.length > 0) {
     sections.push(
-      `Your request ("${cleanPrompt.slice(0, 140)}${cleanPrompt.length > 140 ? '...' : ''}") was routed to **${providerInfo.name}** (${providerInfo.role}).`,
-      `I currently have direct access to AfriVertex's built-in knowledge base (services, Monrovia HQ, SLA standards, and Liberian enterprise partners) as well as any company documents uploaded to the Knowledge Center.`
+      ...knowledgeContext.slice(0, 3).map((item) => `**${item.title}**: ${item.excerpt}`)
     );
+    knowledgeContext.forEach((k) => citations.push({ title: `${k.title} (${k.collection})`, url: '#ai-studio', source: 'Knowledge Center' }));
   }
 
-  sections.push(
-    `**Activation Note:** ${providerInfo.name} is running in Starter Preview Mode because \`${providerInfo.apiKeyEnv}\` is not yet set in \`ai-server/.env\`. Add your provider key(s) in \`ai-server/.env\` and restart the Node.js server to unlock full live answers across general knowledge, coding, research, and multimodal analysis.`
-  );
+  if (webSearch && ((webSearch.results && webSearch.results.length > 0) || webSearch.directAnswer)) {
+    sections.push(formatWebSearchSynthesis({ prompt, webSearch, providerName: providerInfo.name }));
+    for (const cite of webSearch.citations || []) {
+      citations.push(cite);
+    }
+  } else if (sections.length === 0) {
+    sections.push(
+      `No instant web extract matched "${String(prompt || '').slice(0, 120)}" cleanly. Connect \`${providerInfo.apiKeyEnv}\` in \`ai-server/.env\` (and optional \`TAVILY_API_KEY\` or \`SERPER_API_KEY\` for deep web indexing) to unlock full conversational answers via **${providerInfo.name}**.`
+    );
+  }
 
   if (assistant && !assistant.builtin) {
     sections.push(`Active Business AI profile: **${assistant.name}** (Collection scope: ${assistant.collectionFilter}).`);
@@ -47,8 +53,8 @@ function generatePreviewResponse({
 
   return {
     text: sections.join('\n\n'),
-    citations: knowledgeContext.map((k) => `${k.title} (${k.collection})`),
-    modelUsed: `${providerInfo.defaultModel} (Starter Preview)`,
+    citations,
+    modelUsed: `${providerInfo.defaultModel} (Live Web Search)`,
     simulated: true,
     routingReason: routing.reason
   };

@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'afrivertex-v2.5';
+const CACHE_VERSION = 'afrivertex-v2.6';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 

@@ -113,8 +113,11 @@ const DEFAULT_ASSISTANTS = [
 const STOP_WORDS = new Set([
   'the', 'is', 'at', 'which', 'on', 'a', 'an', 'and', 'or', 'for', 'to', 'of', 'in', 'with',
   'by', 'from', 'as', 'that', 'this', 'it', 'be', 'are', 'was', 'were', 'how', 'what', 'when',
-  'where', 'who', 'why', 'can', 'could', 'should', 'would', 'do', 'does', 'did', 'about', 'me', 'us'
+  'where', 'who', 'why', 'can', 'could', 'should', 'would', 'do', 'does', 'did', 'about', 'me', 'us',
+  'tell', 'please', 'explain', 'give', 'find', 'search', 'latest', 'current', 'today', 'your'
 ]);
+
+const BRAND_INTENT_REGEX = /\b(afrivertex|afriattend|geomining|premier global trust|lealie|sinkor|231776712230|231881996484|afrivertexsolutions|our company|your company|your services|your partners|your headquarters|your contact|this website|our website)\b/i;
 
 function tokenize(text) {
   return String(text || '')
@@ -209,10 +212,14 @@ function deleteKnowledgeDoc(docId, user) {
 
 /**
  * Searches official AfriVertex + authorized business docs and returns top matching excerpts.
+ * Prevents official website bios from hijacking general world/internet queries.
  */
 function searchKnowledge(query, { workspaceId = 'public', collectionFilter = 'all', limit = 4 } = {}) {
-  const tokens = tokenize(query);
-  if (tokens.length === 0) return [];
+  const uniqueTokens = [...new Set(tokenize(query))];
+  if (uniqueTokens.length === 0) return [];
+
+  const lowerQuery = String(query || '').toLowerCase();
+  const hasBrandIntent = BRAND_INTENT_REGEX.test(lowerQuery);
 
   const docs = listKnowledgeDocs({ workspaceId, includePublic: true }).filter((doc) => {
     if (!collectionFilter || collectionFilter === 'all') return true;
@@ -220,27 +227,40 @@ function searchKnowledge(query, { workspaceId = 'public', collectionFilter = 'al
   });
 
   const scored = [];
-  const lowerQuery = String(query || '').toLowerCase();
 
   for (const doc of docs) {
+    // Only consider official website bio docs if the user asks about AfriVertex, its HQ, partners, or services
+    if (doc.sourceType === 'official' && !hasBrandIntent) {
+      continue;
+    }
+
     const chunks = splitIntoChunks(doc.content);
     for (const chunk of chunks) {
       const lowerChunk = chunk.toLowerCase();
       const lowerTitle = doc.title.toLowerCase();
 
       let score = 0;
-      for (const tok of tokens) {
-        if (lowerTitle.includes(tok)) score += 3.5;
+      let matchedTokens = 0;
+      for (const tok of uniqueTokens) {
+        let matched = false;
+        if (lowerTitle.includes(tok)) {
+          score += 3.5;
+          matched = true;
+        }
         const hits = lowerChunk.split(tok).length - 1;
-        if (hits > 0) score += Math.min(hits, 4) * 1.5;
+        if (hits > 0) {
+          score += Math.min(hits, 4) * 1.5;
+          matched = true;
+        }
+        if (matched) matchedTokens++;
       }
 
-      // Bonus for multi-word exact phrase signal
       if (lowerQuery.length >= 6 && lowerChunk.includes(lowerQuery)) {
         score += 5;
       }
 
-      if (score > 0) {
+      const minScore = doc.sourceType === 'official' ? 4.5 : 2.5;
+      if (score >= minScore && matchedTokens >= 1) {
         scored.push({
           docId: doc.id,
           title: doc.title,

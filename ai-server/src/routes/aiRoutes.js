@@ -13,6 +13,7 @@ const { getPublicProvidersSummary } = require('../config/providers');
 const { checkUserDailyQuota } = require('../services/auth');
 const { buildHumanizedSystemPrompt, cleanRoboticPhrasing } = require('../services/humanizer');
 const { getAssistantById, searchKnowledge } = require('../services/knowledgeCenter');
+const { searchInternet } = require('../services/webSearch');
 const { selectModel } = require('../services/router');
 const { invokeProvider, generateImage } = require('../services/providers');
 const { runMultiAICouncil } = require('../services/council');
@@ -35,7 +36,7 @@ function buildCombinedMessages({ messages, prompt, documentText, documentName })
   return [...history, { role: 'user', content: userContent }];
 }
 
-function prepareAiExecutionContext(req) {
+async function prepareAiExecutionContext(req) {
   const {
     prompt = '',
     messages = [],
@@ -49,7 +50,8 @@ function prepareAiExecutionContext(req) {
     documentText = '',
     documentName = '',
     attachment = null,
-    useKnowledgeCenter = true
+    useKnowledgeCenter = true,
+    useWebSearch = true
   } = req.body || {};
 
   if (!String(prompt || '').trim() && !String(documentText || '').trim() && !attachment) {
@@ -79,12 +81,22 @@ function prepareAiExecutionContext(req) {
       })
     : [];
 
+  const shouldSearchWeb = Boolean(useWebSearch) && !privacyMode && Boolean(String(prompt || '').trim());
+  const effectiveCap = capability === 'auto'
+    ? selectModel({ prompt, requestedProvider: provider, capabilityHint: capability, documentText, privacyMode, assistant }).capability
+    : capability;
+
+  const webSearch = shouldSearchWeb
+    ? await searchInternet(prompt, { capability: effectiveCap, maxResults: 8 })
+    : { query: '', directAnswer: null, results: [], citations: [] };
+
   const systemPrompt = buildHumanizedSystemPrompt({
     tone: effectiveTone,
     language: effectiveLanguage,
-    capability: capability === 'auto' ? 'general' : capability,
+    capability: effectiveCap,
     assistant,
     knowledgeContext,
+    webResults: webSearch.results,
     userPreferences: userPrefs
   });
 
@@ -101,6 +113,7 @@ function prepareAiExecutionContext(req) {
     assistant,
     workspaceId,
     knowledgeContext,
+    webSearch,
     systemPrompt,
     combinedMessages,
     documentText,
@@ -164,7 +177,7 @@ router.get('/providers', (_req, res) => {
 router.post('/chat', async (req, res, next) => {
   const started = Date.now();
   try {
-    const ctx = prepareAiExecutionContext(req);
+    const ctx = await prepareAiExecutionContext(req);
     const hasImage = Boolean(ctx.attachment && ctx.attachment.dataUrl && ctx.attachment.type === 'image');
 
     const routing = selectModel({
@@ -177,13 +190,14 @@ router.post('/chat', async (req, res, next) => {
       assistant: ctx.assistant
     });
 
-    // Rebuild system prompt aligned to detected capability
+    // Rebuild system prompt aligned to detected capability & live web grounding
     const systemPrompt = buildHumanizedSystemPrompt({
       tone: ctx.effectiveTone,
       language: ctx.effectiveLanguage,
       capability: routing.capability,
       assistant: ctx.assistant,
       knowledgeContext: ctx.knowledgeContext,
+      webResults: ctx.webSearch?.results || [],
       userPreferences: req.user?.preferences || {}
     });
 
@@ -195,9 +209,15 @@ router.post('/chat', async (req, res, next) => {
       attachment: ctx.attachment,
       documentText: ctx.documentText,
       knowledgeContext: ctx.knowledgeContext,
+      webSearch: ctx.webSearch,
       assistant: ctx.assistant,
       humanizePolish: ctx.humanizePolish
     });
+
+    const mergedCitations = [
+      ...(result.citations || []),
+      ...(ctx.webSearch?.citations || [])
+    ];
 
     const latencyMs = Date.now() - started;
 
@@ -225,7 +245,7 @@ router.post('/chat', async (req, res, next) => {
         providerName: routing.providerInfo.name,
         model: result.modelUsed,
         capability: routing.capability,
-        citations: result.citations,
+        citations: mergedCitations,
         simulated: Boolean(result.simulated)
       }
     });
@@ -243,7 +263,8 @@ router.post('/chat', async (req, res, next) => {
       fallbackApplied: routing.fallbackApplied,
       simulated: Boolean(result.simulated),
       answer: result.text,
-      citations: result.citations || [],
+      citations: mergedCitations,
+      webSources: ctx.webSearch?.citations || [],
       knowledgeSources: ctx.knowledgeContext.map((k) => ({ title: k.title, collection: k.collection, score: k.score })),
       assistantUsed: ctx.assistant?.name,
       latencyMs
@@ -256,7 +277,7 @@ router.post('/chat', async (req, res, next) => {
 router.post('/council', async (req, res, next) => {
   const started = Date.now();
   try {
-    const ctx = prepareAiExecutionContext(req);
+    const ctx = await prepareAiExecutionContext(req);
     const members = Array.isArray(req.body?.members) ? req.body.members : ['openai', 'anthropic', 'deepseek'];
 
     const councilResult = await runMultiAICouncil({
@@ -266,6 +287,7 @@ router.post('/council', async (req, res, next) => {
       attachment: ctx.attachment,
       documentText: ctx.documentText,
       knowledgeContext: ctx.knowledgeContext,
+      webSearch: ctx.webSearch,
       assistant: ctx.assistant,
       members,
       humanizePolish: ctx.humanizePolish,
@@ -309,6 +331,7 @@ router.post('/council', async (req, res, next) => {
       simulated: Boolean(councilResult.synthesis.simulated),
       panelResponses: councilResult.panelResponses,
       synthesis: councilResult.synthesis,
+      webSources: ctx.webSearch?.citations || [],
       knowledgeSources: ctx.knowledgeContext.map((k) => ({ title: k.title, collection: k.collection, score: k.score })),
       latencyMs
     });

@@ -312,7 +312,7 @@
   </noscript>
 
   <!-- Styles -->
-  <link rel="stylesheet" href="styles.css?v=2.5">
+  <link rel="stylesheet" href="styles.css?v=2.6">
 </head>
 
 <body>
@@ -1231,21 +1231,21 @@
                     Get straight, human-sounding answers without robotic templates — whether you are building software, reviewing business financials, researching markets, summarizing company manuals, or analyzing images.
                   </p>
                   <div class="ai-starter-grid">
-                    <button type="button" class="ai-starter-card" data-provider="auto" data-prompt="Summarize AfriVertex Solutions' core engineering services, Monrovia headquarters, SLA benchmarks, and enterprise partners in Liberia.">
-                      <strong>Explore AfriVertex Knowledge</strong>
-                      <span>Verified services, SLA &amp; Liberia partners</span>
+                    <button type="button" class="ai-starter-card" data-provider="perplexity" data-prompt="Latest advancements in solar microgrids and utility battery storage">
+                      <strong>Search the Live Internet</strong>
+                      <span>Worldwide web research &amp; sourced answers</span>
                     </button>
-                    <button type="button" class="ai-starter-card" data-provider="council" data-prompt="We are planning a national enterprise portal in West Africa. Compare multi-region AWS/Azure vs hybrid cPanel + cloud microservices, highlighting cost, resilience, and offline performance.">
+                    <button type="button" class="ai-starter-card" data-provider="council" data-prompt="How does artificial intelligence work in modern cloud infrastructure?">
                       <strong>Launch Multi-AI Council</strong>
-                      <span>Compare ChatGPT, Claude &amp; DeepSeek + Synthesis</span>
+                      <span>Compare across engines + consensus synthesis</span>
                     </button>
-                    <button type="button" class="ai-starter-card" data-provider="deepseek" data-prompt="Write a production-ready Node.js Express middleware for JWT authentication with rate limiting and clear inline architectural notes.">
+                    <button type="button" class="ai-starter-card" data-provider="deepseek" data-prompt="Node.js Express REST API authentication with JWT best practices">
                       <strong>Build Web &amp; API Code</strong>
-                      <span>DeepSeek technical architecture &amp; code</span>
+                      <span>Technical code, StackOverflow &amp; architecture</span>
                     </button>
-                    <button type="button" class="ai-starter-card" data-provider="anthropic" data-prompt="Write a clear, natural executive memo introducing an organization's shift to zero-trust cybersecurity without sounding like automated boilerplate.">
-                      <strong>Human-Centered Executive Writing</strong>
-                      <span>Claude clear prose &amp; document drafting</span>
+                    <button type="button" class="ai-starter-card" data-provider="auto" data-prompt="Who is the current president of Liberia and what is the country's capital?">
+                      <strong>Ask Global Fact Questions</strong>
+                      <span>Instant web-grounded human-centered answers</span>
                     </button>
                   </div>
                 </div>
@@ -1307,6 +1307,11 @@
                     <option value="Portuguese">Lang: Português</option>
                     <option value="Spanish">Lang: Español</option>
                   </select>
+
+                  <label class="ai-privacy-toggle" title="Search live internet sources for every answer">
+                    <input type="checkbox" id="aiWebSearchCheckbox" checked>
+                    <span>Web Search</span>
+                  </label>
 
                   <label class="ai-privacy-toggle" title="Prioritize Open-Source / self-hosted privacy models">
                     <input type="checkbox" id="aiPrivacyCheckbox">
@@ -2470,8 +2475,8 @@
   </div>
 
   <!-- Scripts – deferred so HTML parses first -->
-  <script src="ai-client.js?v=2.5" defer></script>
-  <script src="script.js?v=2.5" defer></script>
+  <script src="ai-client.js?v=2.6" defer></script>
+  <script src="script.js?v=2.6" defer></script>
 </body>
 
 </html>

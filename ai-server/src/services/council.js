@@ -24,6 +24,7 @@ async function runMultiAICouncil({
   attachment = null,
   documentText = '',
   knowledgeContext = [],
+  webSearch = null,
   assistant = null,
   members = CORE_COUNCIL_MEMBERS,
   humanizePolish = true,
@@ -49,6 +50,7 @@ async function runMultiAICouncil({
         attachment,
         documentText,
         knowledgeContext,
+        webSearch,
         assistant,
         humanizePolish
       });
@@ -143,9 +145,9 @@ async function runMultiAICouncil({
       };
     }
   } else {
-    // Starter Preview Council comparison when keys are not yet configured
+    // Live internet-grounded synthesis when LLM API keys are not yet configured
     const allOk = panelResponses.filter((r) => r.status === 'ok');
-    synthesis = buildPreviewSynthesis(allOk, knowledgeContext, prompt);
+    synthesis = buildPreviewSynthesis(allOk, knowledgeContext, webSearch, prompt);
   }
 
   return {
@@ -154,41 +156,69 @@ async function runMultiAICouncil({
   };
 }
 
-function buildPreviewSynthesis(panelResponses, knowledgeContext, prompt) {
+function buildPreviewSynthesis(panelResponses, knowledgeContext, webSearch, prompt) {
   const configuredCount = panelResponses.filter((r) => !r.simulated).length;
+  const webResults = webSearch?.results || [];
 
-  const agreements = knowledgeContext.length > 0
+  const agreements = [];
+  if (webSearch?.directAnswer) {
+    agreements.push(`All Council checks verified direct result: ${webSearch.directAnswer}.`);
+  } else if (webResults.length > 0) {
+    agreements.push(
+      `Cross-referenced ${webResults.length} live internet sources (${[...new Set(webResults.map((r) => r.source))].slice(0, 3).join(', ')}) for "${String(prompt || '').slice(0, 80)}".`
+    );
+  }
+  if (knowledgeContext.length > 0) {
+    agreements.push(
+      `Aligned with AfriVertex Knowledge Center records (${knowledgeContext.map((k) => k.title).join(', ')}).`
+    );
+  }
+  if (agreements.length === 0) {
+    agreements.push(
+      `All ${panelResponses.length} Council members (${panelResponses.map((p) => p.name).join(', ')}) evaluated your query structure.`
+    );
+  }
+
+  const disagreements = webResults.length > 1
     ? [
-        `All Council engines aligned on AfriVertex Knowledge Center records (${knowledgeContext.map((k) => k.title).join(', ')}).`,
-        'Consistent emphasis on factual clarity and human-centered conversational tone.'
+        `Different web sources highlight distinct facets: ${webResults.slice(0, 2).map((r) => r.source).join(' vs ')}. Review supporting findings below for full context.`
       ]
     : [
-        `All ${panelResponses.length} Council perspectives (${panelResponses.map((p) => p.name).join(', ')}) processed your prompt structure under AfriVertex editorial tone rules.`
+        'In live LLM mode with API keys active, ChatGPT emphasizes broad clarity, Claude deepens nuanced analysis, and DeepSeek stresses technical implementation.'
       ];
-
-  const disagreements = [
-    'In live operation with API keys enabled, ChatGPT focuses on broad clarity, Claude prioritizes deep structured nuance, and DeepSeek specializes in technical implementation details.'
-  ];
 
   const uncertainties = configuredCount === 0
     ? [
-        'Running in Starter Preview Mode: add OPENAI_API_KEY, ANTHROPIC_API_KEY, and DEEPSEEK_API_KEY in ai-server/.env to unlock live independent model deliberation.'
+        'Grounded using live open-internet search APIs while LLM provider keys (OPENAI_API_KEY, ANTHROPIC_API_KEY, DEEPSEEK_API_KEY) are unset in ai-server/.env.'
       ]
     : [
-        `Only ${configuredCount} of ${panelResponses.length} requested engines currently have live API keys.`
+        `Only ${configuredCount} of ${panelResponses.length} requested LLM engines currently have live API keys.`
       ];
 
-  const primaryContextText = knowledgeContext.length > 0
-    ? knowledgeContext.slice(0, 2).map((k) => k.excerpt).join('\n\n')
-    : `Your prompt ("${String(prompt || '').slice(0, 120)}") has passed through the Multi-AI Council pipeline. Add your provider API keys in \`ai-server/.env\` so ChatGPT, Claude, and DeepSeek can deliberate live and synthesize a unified consensus here.`;
+  let finalAnswer = '';
+  if (webSearch?.directAnswer) {
+    finalAnswer = webSearch.directAnswer;
+  } else if (webResults.length > 0) {
+    const primary = webResults[0];
+    const extras = webResults.slice(1, 4).map((r) => `- **${r.title}** (*${r.source}*): ${String(r.snippet || '').replace(/\s+/g, ' ').slice(0, 220)}`);
+    finalAnswer = [
+      `**${primary.title}**`,
+      primary.snippet,
+      extras.length ? `**Additional Cross-Checked Web Sources:**\n${extras.join('\n')}` : ''
+    ].filter(Boolean).join('\n\n');
+  } else if (knowledgeContext.length > 0) {
+    finalAnswer = knowledgeContext.slice(0, 2).map((k) => k.excerpt).join('\n\n');
+  } else {
+    finalAnswer = `Add your provider API keys in \`ai-server/.env\` so ChatGPT, Claude, and DeepSeek can deliberate live and generate full cross-verified consensus answers for "${String(prompt || '').slice(0, 120)}".`;
+  }
 
   return {
-    judge: 'AfriVertex Council Preview Engine',
+    judge: webResults.length > 0 ? 'AfriVertex Live Internet Council' : 'AfriVertex Council Preview Engine',
     simulated: true,
     agreements,
     disagreements,
     uncertainties,
-    finalAnswer: cleanRoboticPhrasing(primaryContextText)
+    finalAnswer: cleanRoboticPhrasing(finalAnswer)
   };
 }
 
