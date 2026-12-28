@@ -15,7 +15,7 @@ const { DATA_DIR } = require('../src/services/storage');
 const { selectModel } = require('../src/services/router');
 const { cleanRoboticPhrasing, buildHumanizedSystemPrompt } = require('../src/services/humanizer');
 const { searchKnowledge } = require('../src/services/knowledgeCenter');
-const { optimizeSearchQuery, evaluateSafeMath } = require('../src/services/webSearch');
+const { optimizeSearchQuery, evaluateSafeMath, computeRelevanceBoost } = require('../src/services/webSearch');
 const { createApp } = require('../src/server');
 
 test('Router selects DeepSeek for programming tasks and Perplexity for sourced web research', () => {
@@ -70,7 +70,7 @@ test('Knowledge Center retrieves AfriVertex docs only for AfriVertex queries and
   assert.equal(aiWorldHits.length, 0, 'General AI question must not be hijacked by AfriVertex website bio');
 });
 
-test('WebSearch query optimizer and safe calculator work accurately', () => {
+test('WebSearch query optimizer, safe calculator, and relevance filter work accurately', () => {
   const q1 = optimizeSearchQuery('Can you tell me about the President of Liberia?');
   assert.ok(!q1.toLowerCase().startsWith('can you'), 'Should strip polite conversational prefix');
   assert.ok(q1.includes('President of Liberia'));
@@ -83,6 +83,31 @@ test('WebSearch query optimizer and safe calculator work accurately', () => {
   assert.ok(math);
   assert.equal(math.result, 110);
   assert.equal(evaluateSafeMath('Who is president of Liberia?'), null);
+
+  // Off-topic movie "Lord of War" must be rejected for "start business Liberia"
+  const irrelevantWiki = {
+    source: 'Wikipedia Encyclopedia',
+    title: 'Lord of War',
+    snippet: 'A crime film starring Nicolas Cage partially set in Liberia.',
+    priority: 8.1
+  };
+  assert.equal(
+    computeRelevanceBoost(irrelevantWiki, ['start', 'business', 'liberia']),
+    -1,
+    'Irrelevant Wikipedia hit should be filtered out'
+  );
+
+  // Live news for Liberia today should boost news items strongly
+  const liveNews = {
+    source: 'Live News (FrontPageAfrica)',
+    title: 'Liberia Launches New Infrastructure Program',
+    snippet: 'Published Dec 2026.',
+    priority: 8.5
+  };
+  assert.ok(
+    computeRelevanceBoost(liveNews, ['news', 'liberia'], { newsIntent: true }) > 10,
+    'News articles should rank highest for news queries'
+  );
 });
 
 test('Express API server handles health, chat preview, council, knowledge, and auth flow', async (t) => {

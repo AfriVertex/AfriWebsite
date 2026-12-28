@@ -6,7 +6,7 @@
 
 'use strict';
 
-const CACHE_VERSION = 'afrivertex-v2.6';
+const CACHE_VERSION = 'afrivertex-v2.7';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/styles.css',
+  '/ai-config.js',
   '/ai-client.js',
   '/script.js',
   '/manifest.webmanifest',

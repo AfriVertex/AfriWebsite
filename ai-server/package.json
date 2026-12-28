@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:web": "node src/server.js --serve-static",
     "dev": "node --watch src/server.js",
+    "setup": "node setup-env.js",
     "test": "node --test tests/smoke.test.js"
   },
   "engines": {

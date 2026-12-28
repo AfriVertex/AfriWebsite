@@ -1,53 +1,52 @@
-# AfriVertex Multi-AI Platform — Node.js / Express Setup & cPanel Deployment Guide
+# AfriVertex Multi-AI Platform — API Keys, Local Testing & Hostinger Deployment Guide
 
-## 1. Architecture Ownership & Security Model
-AfriVertex Solutions maintains 100% private ownership and operational control over:
-- Website UI, branding, editorial voice rules, and client capabilities (`index.html`, `styles.css`, `ai-client.js`)
-- Multi-AI routing, Multi-AI Council synthesis, Knowledge Center, and Business AI orchestration (`ai-server/`)
-- All provider API credentials stored strictly inside `ai-server/.env` (never exposed to browser JS)
-- Customer accounts, salted password hashes (PBKDF2-SHA256), conversation history, and audit trails
+## 1. Security & Ownership Architecture
+AfriVertex Solutions maintains full private control over:
+- Website UI & browser live search ([index.html](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/index.html), [ai-config.js](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/ai-config.js), [ai-client.js](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/ai-client.js))
+- Multi-AI routing, Multi-AI Council synthesis, Knowledge Center, Business AI & live internet web search (`ai-server/`)
+- **API keys live ONLY in `ai-server/.env` (or your Node.js host Environment Variables)** and are ignored by `.gitignore`. Never place keys inside browser JS files.
 
 ---
 
-## 2. Quick Local Run (Full-Stack Website + AI Backend)
+## 2. Step-by-Step: Add Your API Keys Locally & Run Full Generative AI
 
-1. Navigate into `ai-server` and install dependencies:
+1. Open [ai-server/.env](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/ai-server/.env) directly in VS Code **or** run the guided wizard inside `ai-server/`:
    ```bash
    cd ai-server
    npm install
+   npm run setup
    ```
-2. Copy `.env.example` to `.env` and insert any provider API keys you wish to activate:
+2. Paste whichever API keys you want active:
+   - `OPENAI_API_KEY` — ChatGPT (`platform.openai.com/api-keys`)
+   - `ANTHROPIC_API_KEY` — Claude (`console.anthropic.com`)
+   - `DEEPSEEK_API_KEY` — DeepSeek (`platform.deepseek.com`)
+   - `GEMINI_API_KEY` — Google Gemini (`aistudio.google.com/apikey` — free tier available)
+   - `PERPLEXITY_API_KEY` — Perplexity (`perplexity.ai/settings/api`)
+   - `OPENSOURCE_API_KEY` — OpenRouter (`openrouter.ai`) or Groq (`console.groq.com` — fast free tier available)
+   - Optional Web Index boosters: `TAVILY_API_KEY`, `SERPER_API_KEY`, or `BRAVE_SEARCH_API_KEY` (even without these, `ai-server` searches Bing News RSS, Google News RSS, DuckDuckGo, Wikipedia, Wikibooks, StackExchange, OpenAlex, and Hacker News live).
+3. Start the full unified local server:
    ```bash
-   cp .env.example .env
+   cd ai-server
+   npm run start:web
    ```
-   - `OPENAI_API_KEY` — ChatGPT (general reasoning, vision & image generation)
-   - `ANTHROPIC_API_KEY` — Claude (long documents, writing & deep analysis)
-   - `DEEPSEEK_API_KEY` — DeepSeek (programming & technical reasoning)
-   - `GEMINI_API_KEY` — Google Gemini (multimodal research & structured data)
-   - `PERPLEXITY_API_KEY` — Perplexity (live web search with URL citations)
-   - `OPENSOURCE_API_KEY` / `OPENSOURCE_BASE_URL` — OpenRouter, Groq, Together, or local Ollama
-3. Launch the backend (with `--serve-static` for full site preview on port `3050`):
-   ```bash
-   node src/server.js --serve-static
-   ```
-4. Open `http://localhost:3050` in your browser and scroll to **AfriVertex AI Studio** or click the floating **Ask AfriVertex AI** dock.
+4. Open `http://localhost:3050` in your browser. The AI Studio status pill will turn green showing `Server Live (<N>/6 LLM + Web Search)`.
 
 ---
 
-## 3. Deploying to cPanel Node.js Selector (or VPS) alongside Hostinger Static Site
+## 3. Deploying Live to Hostinger (`https://afrivertex.com`)
 
-### Option A: Subdomain AI Backend (`https://ai.afrivertexsolutions.tech`) + Hostinger Static Frontend
-1. Upload the `ai-server/` folder to your cPanel hosting account (outside `public_html`, e.g., `/home/<user>/afrivertex-ai-server`).
-2. In **cPanel -> Setup Node.js App**:
-   - **Node.js version:** `20.x` or `22.x` (minimum `18.18+`)
-   - **Application root:** `/home/<user>/afrivertex-ai-server`
-   - **Application startup file:** `src/server.js`
-   - **Application URL:** `ai.afrivertexsolutions.tech`
-3. Click **Run NPM Install** inside cPanel.
-4. Set your environment variables in `.env` or cPanel's Environment Variables panel (ensure `CORS_ORIGIN` includes `https://afrivertex.com,https://www.afrivertex.com,https://afrivertexsolutions.tech`).
-5. On the static frontend (`index.html`), set `window.AFRIVERTEX_AI_API_URL = 'https://ai.afrivertexsolutions.tech/api';` before loading `ai-client.js` (or enter `https://ai.afrivertexsolutions.tech/api` once inside **AI Studio -> Settings / Backend Endpoint**).
+Because standard Hostinger `public_html/` GitHub auto-deploy serves static files (HTML/CSS/JS) rather than long-running Node.js servers, connect your live Hostinger domain in one of these ways:
 
-### Option B: Unified Node.js Deployment on VPS (PM2 + Nginx)
-1. Set `SERVE_STATIC=true` in `ai-server/.env`.
-2. Start via PM2: `pm2 start src/server.js --name afrivertex-ai`.
-3. Reverse-proxy HTTPS traffic from Nginx to `127.0.0.1:3050`.
+### Option A: Host `ai-server` on Hostinger Business / Cloud Node.js Web App or Hostinger VPS
+1. Deploy the `ai-server/` folder on your Node.js 20+ server (`src/server.js` as startup file).
+2. Add your API keys and `CORS_ORIGIN=https://afrivertex.com,https://www.afrivertex.com,https://afrivertexsolutions.tech` in your server's `.env` or Environment Variables panel.
+3. Point a subdomain such as `https://ai.afrivertexsolutions.tech` (HTTPS) to port `3050` (or the assigned Node.js app URL).
+4. Set `apiBaseUrl: 'https://ai.afrivertexsolutions.tech/api'` inside [ai-config.js](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/ai-config.js), commit, and push so `https://afrivertex.com` connects automatically for every visitor.
+
+### Option B: Hostinger Static Site (`afrivertex.com`) + Render / Railway / cPanel Node.js for `ai-server`
+1. Connect this GitHub repo to **Render** or **Railway** (or **cPanel -> Setup Node.js App**).
+   - **Root Directory:** `ai-server`
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+2. Paste your API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, `PERPLEXITY_API_KEY`, `JWT_SECRET`, `CORS_ORIGIN`) in the hosting dashboard's **Environment Variables** section.
+3. Paste your live Node.js URL + `/api` (e.g. `https://afrivertex-ai.onrender.com/api`) into [ai-config.js](file:///c:/Users/Prez/Desktop/AfriVertex/AfriWebsite/ai-config.js) and push to `main` (or test immediately by pasting it into **AI Studio -> Knowledge & Account -> Humanization & Backend**).

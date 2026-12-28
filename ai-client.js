@@ -161,15 +161,63 @@
    * Uses verified CORS-enabled public search APIs so even static hosting (Hostinger / localhost)
    * searches across the real internet rather than replying with hardcoded website bio text.
    */
+  const BROWSER_STOP_WORDS = new Set([
+    'a', 'an', 'the', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+    'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by', 'from', 'as', 'about',
+    'what', 'who', 'where', 'when', 'why', 'how', 'which', 'can', 'could',
+    'would', 'should', 'do', 'does', 'did', 'me', 'my', 'you', 'your', 'us',
+    'today', 'now', 'current', 'latest', 'recent', 'please', 'tell', 'explain',
+    'give', 'find', 'search', 'internet', 'web', 'clearly', 'simply', 'best'
+  ]);
+
   const BrowserWebSearchEngine = {
+    extractTopicTokens(text) {
+      return [...new Set(
+        String(text || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .split(/\s+/)
+          .filter((w) => w.length >= 2 && !BROWSER_STOP_WORDS.has(w))
+      )];
+    },
+
     optimizeQuery(prompt) {
       let clean = String(prompt || '')
         .trim()
-        .replace(/^(hi|hello|hey|please|can you|could you|would you|tell me|explain to me|explain|what is the|what is a|what are the|what are|who is the|who is|who was|where is|when was|when did|how does|how do i|how to|search the web for|search the internet for|search for|look up|find me|find)\b[:,\s]*/i, '')
+        .replace(/^(hi|hello|hey|please|can you|could you|would you|tell me about|tell me|explain to me|explain|give me|show me)\b[:,\s]*/i, '')
+        .replace(/^(what is the|what is a|what are the|what are|who is the|who is|who was|where is the|where is|when was|when did|how does|how do i|how can i|search the (?:web|internet) for|look up)\b[:,\s]*/i, '')
         .replace(/[?!]+$/g, '')
+        .replace(/\b(clearly|simply|in detail|step by step)\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
         .trim();
       if (clean.length < 3) clean = String(prompt || '').replace(/[?!]+$/g, '').trim();
       return clean.slice(0, 200);
+    },
+
+    computeRelevanceBoost(item, queryTokens, { newsIntent = false } = {}) {
+      const titleLower = String(item.title || '').toLowerCase();
+      const snippetLower = String(item.snippet || '').toLowerCase();
+      const basePriority = Number(item.priority || 5);
+      if (!queryTokens.length) return basePriority;
+
+      let titleMatches = 0;
+      let snippetMatches = 0;
+      for (const tok of queryTokens) {
+        if (titleLower.includes(tok)) titleMatches++;
+        else if (snippetLower.includes(tok)) snippetMatches++;
+      }
+
+      const coverageRatio = (titleMatches + snippetMatches) / queryTokens.length;
+
+      // Filter off-topic encyclopedia false positives (e.g. movies/unrelated country history)
+      if (item.source === 'Wikipedia Encyclopedia' && queryTokens.length >= 2) {
+        if (coverageRatio < 0.45 && titleMatches === 0) return -1;
+        if (queryTokens.length >= 3 && titleMatches <= 1 && snippetMatches === 0) return -1;
+      }
+      if (newsIntent && /Hacker News|2026 in/i.test(`${item.source} ${item.title}`)) {
+        return basePriority + 1.8 + titleMatches * 0.9;
+      }
+      return basePriority + titleMatches * 1.15 + snippetMatches * 0.5 + coverageRatio * 1.5;
     },
 
     evaluateMath(prompt) {
@@ -214,9 +262,10 @@
       return words.filter(Boolean).join(' ').slice(0, 520);
     },
 
-    async searchWikipedia(query) {
+    async searchWikipedia(query, { newsIntent = false } = {}) {
+      const wikiQuery = newsIntent ? `2026 ${query}` : query;
       const data = await this.fetchJson(
-        `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=4&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=6&format=json&origin=*`
+        `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(wikiQuery)}&gsrlimit=5&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=9&format=json&origin=*`
       );
       const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
       return pages
@@ -226,8 +275,33 @@
           title: p.title,
           snippet: p.extract.trim(),
           url: p.fullurl || `https://en.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/\s+/g, '_'))}`,
-          priority: 9.2 - idx * 0.45
+          priority: 8.8 - idx * 0.45
         }));
+    },
+
+    async searchWikibooks(query) {
+      const runSearch = async (q) => {
+        const data = await this.fetchJson(
+          `https://en.wikibooks.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=3&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exsentences=7&format=json&origin=*`
+        );
+        const pages = Object.values(data?.query?.pages || {}).sort((a, b) => (a.index || 99) - (b.index || 99));
+        return pages
+          .filter((p) => p.extract && p.extract.trim().length > 40)
+          .map((p, idx) => ({
+            source: 'Wikibooks How-To Guide',
+            title: p.title,
+            snippet: p.extract.trim().slice(0, 620),
+            url: p.fullurl || `https://en.wikibooks.org/wiki/${encodeURIComponent(p.title.replace(/\s+/g, '_'))}`,
+            priority: 9.5 - idx * 0.4
+          }));
+      };
+      const stripped = String(query || '').replace(/\b(how to|how do i|how can i|steps to|in\s+[A-Z][a-z]+)\b/gi, '').replace(/\s{2,}/g, ' ').trim();
+      const primaryQuery = stripped.length >= 4 ? stripped : query;
+      let results = await runSearch(primaryQuery);
+      if (results.length === 0 && primaryQuery !== query) {
+        results = await runSearch(query);
+      }
+      return results;
     },
 
     async searchDuckDuckGo(query) {
@@ -242,7 +316,7 @@
           title: data.Heading || query,
           snippet: String(data.Answer),
           url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
-          priority: 9.5
+          priority: 10
         });
       }
       if (data.AbstractText) {
@@ -251,7 +325,7 @@
           title: data.Heading || query,
           snippet: data.AbstractText,
           url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(query)}`,
-          priority: 8.6
+          priority: 8.7
         });
       }
       for (const t of (data.RelatedTopics || []).slice(0, 3)) {
@@ -268,11 +342,16 @@
       return items;
     },
 
-    async searchStackOverflow(query) {
-      const data = await this.fetchJson(
-        `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&site=stackoverflow&q=${encodeURIComponent(query)}&pagesize=3&filter=withbody`
-      );
-      const questions = data?.items || [];
+    async searchStackExchangeSite(query, site = 'stackoverflow') {
+      const focused = this.extractTopicTokens(query).filter((w) => !['write', 'create', 'make', 'example'].includes(w)).slice(0, 6).join(' ') || query;
+      const fetchQs = async (extraFilter) => {
+        const data = await this.fetchJson(
+          `https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&site=${encodeURIComponent(site)}&q=${encodeURIComponent(focused)}&pagesize=3&filter=withbody${extraFilter}`
+        );
+        return data?.items || [];
+      };
+      let questions = await fetchQs('&accepted=True');
+      if (!questions.length) questions = await fetchQs('');
       if (!questions.length) return [];
 
       const bestQ = questions.find((q) => q.is_answered && q.accepted_answer_id)
@@ -282,14 +361,21 @@
       let topAns = '';
       if (bestQ && bestQ.question_id) {
         const ansData = await this.fetchJson(
-          `https://api.stackexchange.com/2.3/questions/${bestQ.question_id}/answers?order=desc&sort=votes&site=stackoverflow&filter=withbody&pagesize=1`
+          `https://api.stackexchange.com/2.3/questions/${bestQ.question_id}/answers?order=desc&sort=votes&site=${encodeURIComponent(site)}&filter=withbody&pagesize=1`
         );
         const body = ansData?.items?.[0]?.body || '';
         topAns = stripHtmlToMarkdown(body).slice(0, 1400);
       }
 
+      const siteLabels = {
+        stackoverflow: 'StackOverflow Developer Q&A',
+        superuser: 'SuperUser Tech Q&A',
+        money: 'Finance & Business Q&A',
+        workplace: 'Workplace & Career Q&A'
+      };
+
       return questions.map((q) => ({
-        source: 'StackOverflow Developer Q&A',
+        source: siteLabels[site] || `StackExchange (${site})`,
         title: decodeHtmlEntities(q.title),
         snippet: bestQ && q.question_id === bestQ.question_id && topAns
           ? `Top Community Answer (Score ${q.score}):\n${topAns}`
@@ -312,6 +398,20 @@
       }));
     },
 
+    async searchDevTo(query) {
+      const tagToken = (this.extractTopicTokens(query)[0] || '').replace(/[^a-z0-9]/g, '');
+      if (!tagToken) return [];
+      const data = await this.fetchJson(`https://dev.to/api/articles?tag=${encodeURIComponent(tagToken)}&per_page=3`);
+      if (!Array.isArray(data)) return [];
+      return data.map((art, idx) => ({
+        source: 'Dev.to Engineering Web',
+        title: art.title,
+        snippet: `${art.description || ''} Published ${art.readable_publish_date || 'recently'}.`,
+        url: art.url,
+        priority: 7.8 - idx * 0.3
+      }));
+    },
+
     async searchOpenAlex(query) {
       const data = await this.fetchJson(
         `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`
@@ -329,20 +429,21 @@
       });
     },
 
-    async searchHackerNews(query) {
+    async searchHackerNews(query, { recentFirst = false } = {}) {
+      const endpoint = recentFirst ? 'search_by_date' : 'search';
       const data = await this.fetchJson(
-        `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(query)}&hitsPerPage=3`
+        `https://hn.algolia.com/api/v1/${endpoint}?query=${encodeURIComponent(query)}&tags=story&hitsPerPage=4`
       );
       return (data?.hits || [])
         .filter((h) => h.title && (h.url || h.objectID))
         .map((h, idx) => ({
-          source: 'Hacker News Live Tech Web',
+          source: 'Hacker News Live Web',
           title: h.title,
           snippet: h.story_text
-            ? stripHtmlToMarkdown(h.story_text).slice(0, 380)
-            : `${h.points || 0} points · ${h.num_comments || 0} community comments.`,
+            ? stripHtmlToMarkdown(h.story_text).slice(0, 420)
+            : `Live article (${h.created_at ? h.created_at.slice(0, 10) : 'recent'}) · ${h.points || 0} points.`,
           url: h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
-          priority: 7.0 - idx * 0.3
+          priority: (recentFirst ? 8.2 : 7.0) - idx * 0.3
         }));
     },
 
@@ -358,7 +459,7 @@
         title: `Definition of "${first.word}"`,
         snippet: defs,
         url: first.sourceUrls?.[0] || `https://en.wiktionary.org/wiki/${encodeURIComponent(first.word)}`,
-        priority: 9.4
+        priority: 9.6
       }];
     },
 
@@ -376,38 +477,58 @@
       const q = this.optimizeQuery(prompt);
       if (!q) return { query: '', results: [], citations: [] };
 
-      const isCoding = provider === 'deepseek' || capability === 'coding' || capability === 'troubleshooting' ||
-        /\b(code|javascript|typescript|python|react|next|node|express|html|css|sql|api|bug|debug|error|git|docker|linux|php|java|c\+\+)\b/i.test(prompt);
+      const lowerPrompt = String(prompt || '').toLowerCase();
+      const isCoding = provider === 'deepseek' || capability === 'coding' ||
+        /\b(code|javascript|typescript|python|react|next|node|express|html|css|sql|api|bug|debug|error|git|docker|linux|php|java|c\+\+|reverse a string|function)\b/i.test(lowerPrompt);
 
-      const isResearch = provider === 'perplexity' || provider === 'gemini' || capability === 'research' || capability === 'business' ||
-        /\b(latest|current|news|research|study|paper|economy|market|statistics|solar|energy|ai|model|climate|finance)\b/i.test(prompt);
+      const isTechSupport = capability === 'troubleshooting' ||
+        /\b(wifi|windows|mac|ubuntu|server|nginx|apache|ssl|dns|cpanel|port|firewall|crash|slow computer)\b/i.test(lowerPrompt);
+
+      const isBusinessFinance = capability === 'business' ||
+        /\b(business|startup|company|tax|vat|invest|finance|profit|revenue|accounting|loan|bank|marketing|entrepreneur)\b/i.test(lowerPrompt);
+
+      const isHowTo = /\b(how to|how do|how can|steps to|guide|tutorial|start a|learn)\b/i.test(lowerPrompt);
+      const isRecentNews = /\b(latest|current|today|yesterday|this week|2026|2027|news|recent|headline|update|election|president|price)\b/i.test(lowerPrompt)
+        && !/\b20(0\d|1\d|2[0-4])\b/.test(lowerPrompt);
+      const isAcademicQuery = /\b(study|research paper|journal|peer-reviewed|meta-analysis|doi|cite|academic)\b/i.test(lowerPrompt);
 
       const tasks = [
         this.searchDuckDuckGo(q),
-        this.searchWikipedia(q),
+        this.searchWikipedia(q, { newsIntent: isRecentNews && /\bnews|latest|today\b/i.test(lowerPrompt) }),
         this.searchDictionary(prompt)
       ];
 
-      if (isCoding) {
-        tasks.push(this.searchStackOverflow(q), this.searchGitHub(q));
+      if (isHowTo || isBusinessFinance) {
+        tasks.push(this.searchWikibooks(q), this.searchStackExchangeSite(q, 'money'));
       }
-      if (isResearch || provider === 'council') {
-        tasks.push(this.searchOpenAlex(q), this.searchHackerNews(q));
+      if (isCoding) {
+        tasks.push(this.searchStackExchangeSite(q, 'stackoverflow'), this.searchGitHub(q), this.searchDevTo(q));
+      } else if (isTechSupport) {
+        tasks.push(this.searchStackExchangeSite(q, 'superuser'));
+      }
+      if ((isAcademicQuery || provider === 'council') && !isRecentNews) {
+        tasks.push(this.searchOpenAlex(q), this.searchHackerNews(q, { recentFirst: isRecentNews }));
       } else {
-        tasks.push(this.searchHackerNews(q));
+        tasks.push(this.searchHackerNews(q, { recentFirst: isRecentNews }));
       }
 
       const settled = await Promise.allSettled(tasks);
+      const queryTokens = this.extractTopicTokens(q);
       const raw = [];
       for (const s of settled) {
         if (s.status === 'fulfilled' && Array.isArray(s.value)) {
-          raw.push(...s.value);
+          for (const item of s.value) {
+            const score = this.computeRelevanceBoost(item, queryTokens, { newsIntent: isRecentNews });
+            if (score > 0) {
+              raw.push({ ...item, _score: score });
+            }
+          }
         }
       }
 
       const seen = new Set();
       const deduped = [];
-      for (const item of raw.sort((a, b) => (b.priority || 0) - (a.priority || 0))) {
+      for (const item of raw.sort((a, b) => b._score - a._score)) {
         const key = (item.url || item.title || '').toLowerCase();
         if (!key || seen.has(key)) continue;
         seen.add(key);
@@ -589,10 +710,12 @@
 
     async discoverAndCheckBackend() {
       const savedUrl = this.loadStorage(STORAGE_KEYS.backendUrl, '').replace(/\/+$/, '');
+      const configUrl = (window.AFRIVERTEX_AI_CONFIG?.apiBaseUrl || '').replace(/\/+$/, '');
       const globalUrl = (window.AFRIVERTEX_AI_API_URL || '').replace(/\/+$/, '');
       const candidates = [];
 
       if (savedUrl) candidates.push(savedUrl);
+      if (configUrl) candidates.push(configUrl);
       if (globalUrl) candidates.push(globalUrl);
       if (window.location.protocol !== 'file:') {
         candidates.push(`${window.location.origin}/api`);
